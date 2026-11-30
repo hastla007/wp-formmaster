@@ -236,6 +236,27 @@
 		} ).catch( function () {} ) : Promise.resolve();
 	}
 
+	/*
+	 * Forgets token and proof of work of a sent submission. A page the browser restores from its
+	 * back/forward cache would otherwise send the used solution again, and the server files a
+	 * changed second submission silently as spam (pow_replayed). The next submission fetches a
+	 * new token and a new challenge.
+	 */
+	function forgetSubmission( form ) {
+		var input = tokenInput( form );
+		if ( input ) {
+			input.value = '';
+		}
+		form.setAttribute( 'data-fc-token-issued', '0' );
+		form._fcOwnToken = false;
+		form._fcFocused = false;
+		var pow = form.querySelector( 'input[name="_fc_pow"]' );
+		if ( pow ) {
+			pow.value = '';
+		}
+		form._fcPow = null;
+	}
+
 	function ensureFreshToken( form, maxAge ) {
 		var input = tokenInput( form );
 		// Tokens embedded in (possibly cached) HTML may be shared by several visitors,
@@ -345,12 +366,8 @@
 		}
 		form.reset();
 		form.hidden = true;
-		// A new submission needs a new token (T-SUB-12).
-		var input = tokenInput( form );
-		if ( input ) {
-			input.value = '';
-		}
-		form.setAttribute( 'data-fc-token-issued', '0' );
+		// A new submission needs a new token and a new proof of work (T-SUB-12).
+		forgetSubmission( form );
 		if ( status ) {
 			status.focus();
 		}
@@ -467,6 +484,7 @@
 				setBusy( form, false );
 				if ( data && data.success ) {
 					if ( data.redirect_url ) {
+						forgetSubmission( form );
 						window.location.assign( data.redirect_url );
 						return;
 					}
@@ -524,6 +542,19 @@
 			}
 		} );
 	}
+
+	// Back button: the browser may restore the page with the state of the sent form.
+	window.addEventListener( 'pageshow', function ( event ) {
+		if ( ! event.persisted ) {
+			return;
+		}
+		Array.prototype.forEach.call( document.querySelectorAll( 'form.fc-form[data-fc-form]' ), function ( form ) {
+			if ( form._fcInit ) {
+				setBusy( form, false );
+				forgetSubmission( form );
+			}
+		} );
+	} );
 
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', boot );

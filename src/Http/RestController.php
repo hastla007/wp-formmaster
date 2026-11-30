@@ -29,7 +29,7 @@ use FormCaptain\Translation\Translations;
 
 final class RestController {
 
-	public const NAMESPACE = 'form-captain/v1';
+	public const REST_NAMESPACE = 'form-captain/v1';
 
 	private const ROUTE_PREFIX = '/form-captain/v1/forms/';
 
@@ -45,7 +45,7 @@ final class RestController {
 
 	public function routes(): void {
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/forms/(?P<public_id>[a-z0-9]{16})/token',
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
@@ -54,7 +54,7 @@ final class RestController {
 			)
 		);
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/forms/(?P<public_id>[a-z0-9]{16})/submissions',
 			array(
 				array(

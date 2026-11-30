@@ -362,7 +362,7 @@ final class ProofOfWorkTest extends FrontendTestCase {
 		$wp_rest_server = new \WP_REST_Server(); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
 		do_action( 'rest_api_init', $wp_rest_server ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
 		$form = $this->create_published_form();
-		$get  = static fn(): array => rest_do_request( new \WP_REST_Request( 'GET', '/' . RestController::NAMESPACE . '/forms/' . $form['public_id'] . '/token' ) )->get_data();
+		$get  = static fn(): array => rest_do_request( new \WP_REST_Request( 'GET', '/' . RestController::REST_NAMESPACE . '/forms/' . $form['public_id'] . '/token' ) )->get_data();
 		$this->assertArrayNotHasKey( 'pow', $get() );
 		$this->set_spam_setting( 'captcha_provider', 'pow' );
 		$data = $get();

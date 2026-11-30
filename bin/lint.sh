@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # PHP syntax check of all shipped and test PHP files (P1-02, P6-18).
+# Compile-time deprecations (e.g. reserved words as constant names in PHP 8.6) fail the check too.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 status=0
 while IFS= read -r -d '' file; do
-	if ! out=$(php -l "$file" 2>&1); then
+	if ! out=$(php -d error_reporting=-1 -d display_errors=1 -l "$file" 2>&1) || grep -q 'Deprecated:' <<<"$out"; then
 		echo "$out"
 		status=1
 	fi

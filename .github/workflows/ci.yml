@@ -25,6 +25,12 @@ jobs:
         with: { php-version: '8.5', tools: composer:v2 }
       - run: composer install --no-interaction --no-progress
       - run: composer lint
+      - name: Lint with PHP 8.6 (fails on compile-time deprecations)
+        uses: shivammathur/setup-php@v2
+        with: { php-version: '8.6' }
+      - run: bin/lint.sh
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.5', tools: composer:v2 }
       - run: composer phpcs
       - name: PHPStan
         run: |

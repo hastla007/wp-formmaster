@@ -18,6 +18,8 @@
 
 SemVer-Regel: Patch = Fehlerbehebung ohne Schemaänderung; Minor = neue Funktionen und/oder additive Migration; Major = entfernte/inkompatible öffentliche Schnittstelle (für 1.x ausgeschlossen). Vorabversionen tragen `-rc.N`; `-dev` wird nie veröffentlicht.
 
+Abkündigungsfrist (Suite-Spezifikation 1.0.0, R-3.7, F-03 = a, abgenommen 30.11.2026): Eine abgekündigte Action oder ein abgekündigter Filter des öffentlichen Vertrags bleibt mindestens zwei MINOR-Versionen von `FORM_CAPTAIN_CONTRACT_VERSION` **und** mindestens sechs Monate erhalten und feuert in dieser Zeit weiter über `do_action_deprecated()` bzw. `apply_filters_deprecated()`; es gilt, was später endet. Entfernt wird erst danach und nur mit einer MAJOR-Version.
+
 > `readme.txt` existiert im Repository noch nicht (P6-08). `bin/build-release.sh` erzeugt die Release-Notizen aus dem Changelog-Abschnitt `= x.y.z =` der `readme.txt`; ohne Datei bleiben sie leer und `bin/check-release.sh` schlägt fehl.
 
 ## 2. Release-Checkliste

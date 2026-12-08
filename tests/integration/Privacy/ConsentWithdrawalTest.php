@@ -319,7 +319,7 @@ final class ConsentWithdrawalTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/Z$/', (string) $dto['consent_withdrawn_gmt'] );
 	}
 
-	/** Entries table as of schema v2 (without the v3 columns of SET-FC-29 and SET-FC-10/21). */
+	/** Entries table as of schema v2 (without the v3 columns of SET-FC-29 and SET-FC-10/21 and the v4 indexes). */
 	private static function v2_definition(): string {
 		return str_replace(
 			array(
@@ -331,6 +331,8 @@ final class ConsentWithdrawalTest extends TestCase {
 				"  confirmed_gmt datetime DEFAULT NULL,\n",
 				"  unconfirmed_until_gmt datetime DEFAULT NULL,\n",
 				",\n  KEY unconfirmed (confirmation_status,unconfirmed_until_gmt)",
+				",\n  KEY created (created_gmt,id)",
+				",\n  KEY user_id (user_id)",
 			),
 			'',
 			Schema::definitions()[ Tables::ENTRIES ]
@@ -474,7 +476,7 @@ final class ConsentWithdrawalTest extends TestCase {
 			}
 
 			$this->assertTrue( $migrator->migrate() );
-			$this->assertSame( 3, $migrator->installed_version() );
+			$this->assertSame( Migrator::TARGET_VERSION, $migrator->installed_version() );
 			$this->assertSame( $before, self::shape_unordered( $table ) );
 		} finally {
 			$migrator->migrate_v3();

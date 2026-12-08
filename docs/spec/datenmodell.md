@@ -62,7 +62,7 @@ Indizes: `UNIQUE form_version (form_id, version_no)`.
 | `anonymized_gmt` | DATETIME NULL | gesetzt, wenn der Eraser im Modus `anonymize` lief |
 | `consent_withdrawn_gmt` | DATETIME NULL | Schema v2: Zeitpunkt des erfassten Einwilligungswiderrufs (`ConsentService::withdraw()`); einmal gesetzt, nie überschrieben. Gesetzt ⇒ keine neuen Mail-/Connector-Jobs |
 
-Indizes: `UNIQUE request_key`, `KEY form_status_created (form_id, status, created_gmt)`, `KEY status_created (status, created_gmt)`, `KEY expires (expires_gmt)`, `KEY trashed (trashed_gmt)`, `KEY consent_withdrawn (consent_withdrawn_gmt)` (v2, Listenfilter „Einwilligung widerrufen“).
+Indizes: `UNIQUE request_key`, `KEY form_status_created (form_id, status, created_gmt)`, `KEY status_created (status, created_gmt)`, `KEY expires (expires_gmt)`, `KEY trashed (trashed_gmt)`, `KEY consent_withdrawn (consent_withdrawn_gmt)` (v2, Listenfilter „Einwilligung widerrufen“), `KEY created (created_gmt, id)` (v4, Eintragsliste ohne Formularfilter nach Datum sortiert, ohne Filesort), `KEY user_id (user_id)` (v4, Datenschutz-Export/-Löschung nach Benutzer).
 
 Keine IP-Adresse, kein User-Agent.
 
@@ -132,6 +132,7 @@ Indizes: `UNIQUE idempotency_key`, `KEY runnable (status, run_after_gmt)`, `KEY 
 |---|---|---|---|
 | 1 | `install_v1()` | alle Tabellen per `dbDelta()` | alle Tabellen aus `Tables::ALL` vorhanden |
 | 2 | `migrate_v2()` | `fc_entries.consent_withdrawn_gmt DATETIME NULL` + `KEY consent_withdrawn` per `dbDelta()` (idempotent) | zusätzlich Spalte `consent_withdrawn_gmt` vorhanden |
+| 4 | `migrate_v4()` | nur Indizes: `fc_entries` `KEY created (created_gmt, id)` und `KEY user_id (user_id)` per `dbDelta()` (additiv, idempotent) | zusätzlich Indizes `created` und `user_id` vorhanden (`Migrator::V4_INDEXES`, Test `tests/integration/Entries/EntryIndexesTest.php`) |
 
 `Schema::definitions()` beschreibt immer den aktuellen Stand; eine Neuinstallation (Schritte 1+2) und ein Upgrade von v1 ergeben dasselbe Schema (Test `tests/integration/Privacy/ConsentWithdrawalTest.php`). Downgrade-Schutz unverändert: `form_captain_db_version > TARGET_VERSION` → `schema_newer_than_plugin`, keine Änderung.
 

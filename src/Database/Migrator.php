@@ -13,12 +13,15 @@ use FormCaptain\Support\Clock;
 
 final class Migrator {
 
-	public const TARGET_VERSION = 3;
+	public const TARGET_VERSION = 4;
 	public const OPTION_VERSION = 'form_captain_db_version';
 	public const OPTION_STATE   = 'form_captain_migration_state';
 
 	/** Columns of fc_entries added by schema version 3 (checked by verify()). */
 	public const V3_COLUMNS = array( 'entry_number', 'locale', 'confirmation_status', 'confirmation_token', 'confirmed_gmt', 'unconfirmed_until_gmt' );
+
+	/** Indexes of fc_entries added by schema version 4 (checked by verify()). */
+	public const V4_INDEXES = array( 'created', 'user_id' );
 
 	/**
 	 * Map of version => callable performing the step. Steps must be idempotent.
@@ -30,6 +33,7 @@ final class Migrator {
 			1 => array( $this, 'install_v1' ),
 			2 => array( $this, 'migrate_v2' ),
 			3 => array( $this, 'migrate_v3' ),
+			4 => array( $this, 'migrate_v4' ),
 		);
 	}
 
@@ -146,10 +150,28 @@ final class Migrator {
 	}
 
 	/**
-	 * Throws if a table or column expected after $version is missing.
+	 * v4 (REV-FC-25): indexes created (created_gmt,id) and user_id on fc_entries. Additive only;
+	 * idempotent via dbDelta() like v2 and v3.
+	 */
+	public function migrate_v4(): void {
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		dbDelta( Schema::definitions()[ Tables::ENTRIES ] );
+	}
+
+	/**
+	 * Throws if a table, column or index expected after $version is missing.
 	 */
 	private function verify( int $version ): void {
 		global $wpdb;
+		if ( $version >= 4 ) {
+			$entries = Tables::name( Tables::ENTRIES );
+			foreach ( self::V4_INDEXES as $name ) {
+				$index = $wpdb->get_var( $wpdb->prepare( "SHOW INDEX FROM {$entries} WHERE Key_name = %s", $name ), 2 ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				if ( $name !== $index ) {
+					throw new \RuntimeException( 'missing_index:entries.' . esc_html( $name ) );
+				}
+			}
+		}
 		if ( $version >= 3 ) {
 			$entries = Tables::name( Tables::ENTRIES );
 			foreach ( self::V3_COLUMNS as $name ) {

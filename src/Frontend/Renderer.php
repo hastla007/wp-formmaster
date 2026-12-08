@@ -323,7 +323,9 @@ final class Renderer {
 					}
 				}
 				$selected = array_map( 'strval', (array) $value );
-				$out      = '<fieldset' . self::attrs( $group ) . '><legend class="fc-label">' . $label . '</legend>' . $help . '<div class="fc-options">';
+				// A fieldset cannot carry aria-required (no group role for checkboxes): the legend says it (WCAG 3.3.2).
+				$legend = 'checkbox' === $type && $required ? $label . '<span class="fc-sr-only"> ' . esc_html__( '(required)', 'form-captain' ) . '</span>' : $label;
+				$out    = '<fieldset' . self::attrs( $group ) . '><legend class="fc-label">' . $legend . '</legend>' . $help . '<div class="fc-options">';
 				foreach ( array_values( $options ) as $i => $opt ) {
 					$oid   = $uid . '-' . $i;
 					$input = array(

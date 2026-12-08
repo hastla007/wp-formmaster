@@ -3582,6 +3582,10 @@ msgstr "Mit %s markierte Felder sind Pflichtfelder."
 msgid "Leave this field empty"
 msgstr "Dieses Feld leer lassen"
 
+#: src/Frontend/Renderer.php:327
+msgid "(required)"
+msgstr "(Pflichtfeld)"
+
 #: src/Frontend/Renderer.php:351
 msgid "Privacy policy"
 msgstr "Datenschutzerklärung"

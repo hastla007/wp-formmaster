@@ -3255,6 +3255,10 @@ msgstr ""
 msgid "Leave this field empty"
 msgstr ""
 
+#: src/Frontend/Renderer.php:327
+msgid "(required)"
+msgstr ""
+
 #: src/Frontend/Renderer.php:351
 msgid "Privacy policy"
 msgstr ""

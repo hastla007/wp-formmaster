@@ -376,13 +376,13 @@ final class EntriesPage {
 		echo '</form>';
 	}
 
-	/** @return array<int,array<string,mixed>> */
+	/**
+	 * Id and title of every form for the selection lists: no limit, no JSON columns (REV-FC-26).
+	 *
+	 * @return array<int,array{id:int,title:string,status:string}>
+	 */
 	private function all_forms(): array {
-		$out = array();
-		foreach ( array( '', 'archived' ) as $status ) {
-			$out = array_merge( $out, $this->forms->list( array( 'status' => $status, 'per_page' => 200, 'orderby' => 'title', 'order' => 'ASC' ) )['items'] );
-		}
-		return $out;
+		return $this->forms->titles();
 	}
 
 	private function render_detail( int $entry_id ): void {

@@ -51,7 +51,7 @@ Nummern beziehen sich auf die Detailed Plugin Guidelines.
 - [x] Keine Dateien außerhalb von Allowlist (Tests, `vendor/`, `node_modules/`, `docs/`) – `bin/check-release.sh` OK (126 Dateien, 16.11.2026).
 - [x] `uninstall.php` löscht Daten nur nach expliziter Zustimmung (P5-06): Option `delete_data_on_uninstall` **und** Bestätigungszeitpunkt nötig.
 - [x] Keine Remote-Assets (Fonts, Skripte, Bilder von CDNs) im Admin oder Frontend. *Nachweis: keine `wp_remote_*`-Aufrufe im Kern; E2E-Test „Seite ohne Formular lädt keine Form-Captain-Assets“.*
-- [x] Externe Dienste (Captcha, Connectoren) im readme-Abschnitt „External services“ mit Zweck, übertragenen Daten, Zeitpunkt und Links zu Bedingungen/Datenschutz des Anbieters. In v1.0 ohne aktivierbaren externen Dienst: Abschnitt mit Aussage „keine externen Dienste“.
+- [x] Externe Dienste (Captcha, Connectoren) im readme-Abschnitt „External services“ mit Zweck, übertragenen Daten, Zeitpunkt und Links zu Bedingungen/Datenschutz des Anbieters. In v1.0 ohne aktivierbaren externen Dienst: Abschnitt mit Aussage „keine externen Dienste“. Der eingebaute Proof of Work (`spam.captcha_provider = pow`) ist kein externer Dienst; die readme nennt ihn in der Funktionsliste und unter „External services“ (REV-FC-16).
 
 ### 2.1 Verbleibende Plugin-Check-Warnungen (begründet)
 
@@ -91,7 +91,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 - [x] Kurzbeschreibung ≤ 150 Zeichen (125).
 - [x] Höchstens 5 Tags; keine fremden Produktnamen.
 - [x] Description: Funktionsumfang Free (konzept.md 4.1), was **nicht** enthalten ist, Hinweis auf Pro als separates Add-on (ein Absatz, sachlich).
-- [x] Abschnitt **Privacy / Datenschutz**: gespeicherte Daten (Tabellen, keine IP), Retention-Default 12 Monate, Exporter/Eraser, Backups-Hinweis (DS-T-30), keine Telemetrie.
+- [x] Abschnitt **Privacy / Datenschutz**: gespeicherte Daten (Tabellen, keine IP), Aufbewahrung (ohne gesetzte Frist bis zur manuellen Löschung, Frist frei wählbar 1 Tag – 30 Jahre, Bestandsinstallationen 12 Monate; einstellungen.md `privacy.retention`), Exporter/Eraser, Backups-Hinweis (DS-T-30), keine Telemetrie.
 - [x] Abschnitt **External services** (siehe oben).
 - [x] Abschnitt **Source code / Build**: Quellen in `assets/src`, Build mit `npm ci && npm run build` (esbuild), Repository-Link.
 - [x] FAQ: Mailzustellung/SMTP, Rechte/Rollen, Multisite (Daten je Website, Netzwerkseite, Super-Admin-Zugriff auf Einsendungen standardmäßig aus), Deinstallation und Daten, Einsendungen exportieren, Unterschied Free/Pro.

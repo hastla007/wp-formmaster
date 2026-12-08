@@ -30,7 +30,7 @@
 | `fc_files` (Pro) | `storage_key`, `original_name`, MIME, Größe, SHA-256, Status, `expires_gmt` | direkt | mit Entry oder Upload-Ablauf |
 | `fc_jobs` | Jobtyp, IDs, Status, Fehlercode, Idempotenzschlüssel | nein (nur IDs) | `succeeded` nach 30 Tagen, `dead` nach 90 Tagen (zustaende.md); bei Entry-Löschung `cancelled` |
 | `fc_rate_limits` | IP-HMAC-Bucket, Zähler, Ablauf | pseudonym, nach 24 h nicht mehr zuordenbar | automatisch nach `expires_at` |
-| `fc_log` | Korrelations-ID, Code, Zeit, Objekt-IDs | nein | 30 Tage rollierend |
+| `fc_log` | Korrelations-ID, Code, Zeit, Objekt-IDs | nein | `privacy.log_days` (Vorgabe 30 Tage) rollierend |
 | `fc_form_versions` | Schema-Snapshot inkl. Consent-Text | nein | mit Formular (nur wenn keine Entries mehr referenzieren) |
 | WP-Mail (Transport) | Admin-Mail/Receipt mit freigegebenen Feldwerten | direkt | außerhalb von Form Captain (Postfach/SMTP) |
 
@@ -83,24 +83,26 @@ flowchart LR
 
 ### 4.1 Optionen
 
-| Wert (`retention_mode`) | Label EN (Quelltext) | Label DE | Wirkung |
-|---|---|---|---|
-| `days_90` | 90 days | 90 Tage | `expires_gmt = created_gmt + 90 × 86 400 s` |
-| `months_12` | 12 months (recommended) | 12 Monate (empfohlen) | `expires_gmt = created_gmt + P12M` (Kalendermonate) |
-| `manual` | Keep until deleted manually | Bis zur manuellen Löschung behalten | `expires_gmt = NULL`, keine automatische Löschung |
+Seit SET-FC-01 ist die Aufbewahrung ein frei wählbarer Zeitraum statt drei fester Modi (verbindliche Beschreibung: `einstellungen.md`, Schlüssel `privacy.retention`; Code `FormCaptain\Settings\RetentionPeriod`).
 
-- **Global:** Option `form_captain_settings[retention_mode]`, Default bei Neuinstallation `months_12`. Auswahl im Installationsassistenten (Schritt 5) und unter *Einstellungen → Datenschutz & Speicherung*.
-- **Je Formular:** Formular-Einstellung `retention_mode` mit zusätzlichem Wert `inherit` (Default). `inherit` folgt der globalen Option zum Zeitpunkt der Berechnung.
-- Keine weiteren Werte in v1 (kein Freitext-Zeitraum).
+| Wert | Bedeutung | Wirkung |
+|---|---|---|
+| `<Zahl>d` | Tage, 1–10 950 (z. B. `90d`) | `expires_gmt = created_gmt + P<Zahl>D` |
+| `<Zahl>m` | Kalendermonate, 1–360 (z. B. `12m`) | `expires_gmt = created_gmt + P<Zahl>M` |
+| `<Zahl>y` | Kalenderjahre, 1–30 (z. B. `2y`) | `expires_gmt = created_gmt + P<Zahl>Y` |
+| `manual` | Bis zur manuellen Löschung behalten | `expires_gmt = NULL`, keine automatische Löschung |
+
+- **Global:** `form_captain_settings[privacy][retention]`. Vorgabe bei Neuinstallation `manual` (S9); der Website-Zustand (Test `retention`) mahnt, solange keine Frist gesetzt ist, und ein Länderprofil kann eine Frist vorschlagen. Bestehende Installationen ohne gespeicherten Wert erhalten `12m` (`SettingsMigrations::retention_legacy_default`). Die früheren Werte `90d`, `12m`, `manual` bleiben gültig; die alten Spec-Aliase `days_90`/`months_12` werden beim Update umgeschrieben. Einstellen unter *Einstellungen → Datenschutz & Speicherung*; die Ersteinrichtung (Schritt 5) zeigt den aktuellen Wert und verlinkt dorthin, sie hat keine eigene Auswahl.
+- **Je Formular:** Formular-Einstellung `retention.mode` mit zusätzlichem Wert `global` (Vorgabe). `global` folgt der globalen Option zum Zeitpunkt der Berechnung; ungültige Werte fallen auf `global` zurück.
+- Filter `form_captain_retention_seconds_v1` kann die wirksame Frist überschreiben.
 
 ### 4.2 Ablaufberechnung
 
 1. Basis ist immer `fc_entries.created_gmt` (UTC), nie Statuswechsel oder letzte Bearbeitung.
 2. Berechnung in PHP mit `DateTimeImmutable('…', new DateTimeZone('UTC'))`:
-   - `days_90`: `->add(new DateInterval('P90D'))`
-   - `months_12`: `->add(new DateInterval('P12M'))`. Sonderfall 29.02.: PHP ergibt 01.03. des Folgejahres – so akzeptiert und getestet.
+   - Zeitraum `<Zahl><d|m|y>`: `->add(new DateInterval('P<Zahl><D|M|Y>'))` (`RetentionPeriod::interval()`), also Kalenderrechnung (`12m` und `1y` enden am selben Tag). Sonderfall 29.02.: PHP ergibt 01.03. des Folgejahres – so akzeptiert und getestet.
 3. `expires_gmt` wird beim Speichern des Entries gesetzt und bei jeder Änderung des wirksamen Modus (global oder Formular) für alle betroffenen Entries neu berechnet (Job `cleanup.retention` mit Modus `recalculate`, 500 Entries je Lauf).
-4. **Schonfrist bei Verkürzung:** Ergibt die Neuberechnung `expires_gmt < now + 14 Tage`, wird `expires_gmt = now + 14 Tage` gesetzt. Dadurch wird nach einer Einstellungsänderung niemals sofort gelöscht, und der Admin-Hinweis (4.3) ist mindestens 14 Tage sichtbar.
+4. **Schonfrist bei Verkürzung:** Ergibt die Neuberechnung `expires_gmt < now + Schonfrist`, wird `expires_gmt = now + Schonfrist` gesetzt. Schonfrist = Einstellung `privacy.grace_days` (0–90, Vorgabe 14 Tage; Filter `form_captain_retention_grace_days_v1`, 0–365). Dadurch wird nach einer Einstellungsänderung bei der Vorgabe niemals sofort gelöscht, und der Admin-Hinweis (4.3) ist für die Dauer der Schonfrist sichtbar.
 5. Wechsel auf `manual` setzt `expires_gmt = NULL`. Wechsel von `manual` auf eine Frist berechnet ab `created_gmt` (mit Schonfrist nach Regel 4).
 6. Status `archived` und `read` ändern nichts an der Frist. `trash` und `spam` unterliegen zusätzlich der Papierkorbregel (4.4); maßgeblich ist der frühere Zeitpunkt.
 
@@ -108,7 +110,7 @@ flowchart LR
 
 | Stelle | Bedingung | Verhalten |
 |---|---|---|
-| Dashboard-Hinweis (nicht wegklickbar solange zutreffend, aber einklappbar) | Entries mit `expires_gmt` in ≤ 14 Tagen vorhanden | Text DS-T-10 mit Anzahl und frühestem Datum; Link auf gefilterte Entry-Liste |
+| Dashboard-Hinweis (nicht wegklickbar solange zutreffend, aber einklappbar) | Entries mit `expires_gmt` innerhalb der Vorwarnfrist `privacy.expiry_notice_days` (Vorgabe 14 Tage, 0 = aus) vorhanden | Text DS-T-10 mit Anzahl und frühestem Datum; Link auf gefilterte Entry-Liste |
 | Entry-Liste | Filter „Läuft bald ab“ | Spalte/Badge „Löschung am {Datum}“ für Entries ≤ 14 Tage |
 | Entry-Detail | immer, sofern `expires_gmt` gesetzt | DS-T-11 „Wird automatisch gelöscht am …“ |
 | Einstellungsänderung Retention (global oder Formular) | vor dem Speichern | Modal mit Vorschau DS-T-05: Anzahl betroffener Entries je Formular, frühestes Löschdatum; Speichern nur nach Bestätigung |
@@ -118,15 +120,15 @@ Ein Hinweis wird nur Nutzern mit `form_captain_read_entries` angezeigt.
 
 ### 4.4 Papierkorb und Spam
 
-- Status `trash`: endgültige Löschung 30 Tage nach `trashed_gmt` (UTC). Wiederherstellung innerhalb der 30 Tage stellt den vorherigen Status wieder her (`previous_status`).
-- Status `spam`: identisch 30 Tage nach `trashed_gmt` (wird beim Wechsel nach `spam` gesetzt; Festlegung dieser Spec, siehe 13). Spam wird nie per Retention-Vorschau angekündigt.
+- Status `trash`: endgültige Löschung nach der Papierkorbfrist `privacy.trash_days` (Vorgabe 30 Tage, Filter `form_captain_trash_days_v1`) ab `trashed_gmt` (UTC). Wiederherstellung innerhalb der Frist stellt den vorherigen Status wieder her (`previous_status`).
+- Status `spam`: identisch, Papierkorbfrist ab `trashed_gmt` (wird beim Wechsel nach `spam` gesetzt; Festlegung dieser Spec, siehe 13). Spam wird nie per Retention-Vorschau angekündigt.
 - Manuelles „Endgültig löschen“ ist jederzeit möglich (Capability `form_captain_delete_entries`).
 
 ### 4.5 Bereinigungsjob
 
 - Cron-Event `form_captain_daily_cleanup` (täglich, Uhrzeit zufällig bei Aktivierung gewählt) legt Job `cleanup.retention` in `fc_jobs` an (Idempotenzschlüssel `cleanup.retention:{Y-m-d}`); die Ausführung erfolgt über `form_captain_process_jobs`.
 - Batch: max. 200 Entries je Durchlauf, max. 20 s Laufzeit; danach erneutes Einplanen, bis nichts mehr fällig ist.
-- Auswahl: `expires_gmt <= UTC_NOW()` ODER (`status IN ('trash','spam')` UND `trashed_gmt <= UTC_NOW() - 30 Tage`).
+- Auswahl: `expires_gmt <= UTC_NOW()` ODER (`status IN ('trash','spam')` UND `trashed_gmt <= UTC_NOW() - Papierkorbfrist`).
 - Reihenfolge je Entry: (1) offene Jobs des Entries auf `cancelled` setzen, (2) Dateien löschen (über Filter `form_captain_delete_entry_files_v1`; Kern löscht auch ohne aktives Pro), (3) `fc_entry_notes`, `fc_entry_values`, `fc_entries` in einer Transaktion löschen, (4) Action `form_captain_entry_deleted_v1` mit `reason = retention` (gilt auch für abgelaufenen Papierkorb/Spam), (5) `fc_log` mit Code `entry_purged` und Entry-ID.
 - Fehler bei einem Entry stoppen den Batch nicht; der Entry bleibt fällig und wird beim nächsten Lauf erneut versucht. Nach 3 Fehlschlägen erscheint ein Systemstatus-Hinweis.
 - Laufende Jobs (`running`) eines zu löschenden Entries: Entry wird trotzdem gelöscht; jeder Job-Handler lädt den Entry unmittelbar vor der Zustellung neu und beendet sich mit `cancelled`/`entry_gone`, wenn er fehlt (P4-18).
@@ -196,7 +198,7 @@ Keine unscharfe Zuordnung (Namen, Telefon, Freitext). Freitextfelder, die die Ad
 
 ### 6.4 Eraser
 
-Einstellung `form_captain_settings[privacy_erasure_mode]`: `delete` (Default) oder `anonymize`.
+Einstellung `privacy.erasure_mode` (gespeichert in `form_captain_settings[privacy][erasure_mode]`): `delete` (Default) oder `anonymize`.
 
 | Modus | Wirkung je zugeordnetem Entry | Rückgabe |
 |---|---|---|

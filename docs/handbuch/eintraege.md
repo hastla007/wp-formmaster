@@ -100,13 +100,13 @@ Ist WP-Cron deaktiviert (`DISABLE_WP_CRON`), richte einen System-Cron ein, z. B.
 
 ## Aufbewahrung und Löschung
 
-Unter *Einstellungen → Datenschutz* wählst du, wie lange Einsendungen gespeichert bleiben: **90 Tage**, **12 Monate** (Standard) oder **bis zur manuellen Löschung**. Einzelne Formulare können eine eigene Frist haben.
+Unter *Einstellungen → Datenschutz & Speicherung* legst du fest, wie lange Einsendungen gespeichert bleiben: einen Zeitraum von **1 Tag bis 30 Jahre** (Zahl mit Einheit Tage, Monate oder Jahre, z. B. 90 Tage oder 12 Monate) oder **bis zur manuellen Löschung**. Bei einer Neuinstallation ist „bis zur manuellen Löschung“ vorgegeben; der Website-Zustand erinnert dich, bis du eine Frist setzt. Installationen, die schon vor dieser Einstellung bestanden, behalten 12 Monate. Einzelne Formulare können eine eigene Frist haben (siehe *Einstellungen*).
 
-- Die Frist zählt ab Eingang (UTC). „12 Monate“ sind Kalendermonate (29.02. → 01.03. des Folgejahres).
-- Wird eine Frist **verkürzt**, wird kein Eintrag früher als **14 Tage** nach der Änderung gelöscht. Bei Wechsel auf „manuell“ entfällt die automatische Löschung.
-- In den 14 Tagen vor einer automatischen Löschung zeigt die Eintragsliste einen Hinweis mit Anzahl und Datum und den Reiter „Läuft bald ab“; die Detailansicht nennt das Löschdatum. Exportiere Einträge rechtzeitig, falls du sie noch brauchst.
+- Die Frist zählt ab Eingang (UTC). Monate und Jahre sind Kalendermonate (12 Monate = 1 Jahr; 29.02. → 01.03. des Folgejahres).
+- Wird eine Frist **verkürzt**, wird kein Eintrag früher als nach der **Schonfrist** (Standard 14 Tage) nach der Änderung gelöscht. Bei Wechsel auf „manuell“ entfällt die automatische Löschung.
+- In den Tagen vor einer automatischen Löschung (Standard 14, einstellbar als „Vorwarnung“) zeigt die Eintragsliste einen Hinweis mit Anzahl und Datum und den Reiter „Läuft bald ab“; die Detailansicht nennt das Löschdatum. Exportiere Einträge rechtzeitig, falls du sie noch brauchst.
 - Papierkorb und Spam werden nach der Papierkorbfrist (Standard 30 Tage) endgültig gelöscht.
-- Die tägliche Bereinigung arbeitet in kleinen Portionen (200 Einträge, höchstens 20 Sekunden je Lauf) und setzt bei Bedarf automatisch fort. Ein Eintrag, der sich einmal nicht löschen lässt, wird beim nächsten Lauf erneut versucht. Die Bereinigung entfernt außerdem alte Protokolle (30 Tage), erledigte Aufträge (30 Tage) und endgültig fehlgeschlagene Aufträge (90 Tage).
+- Die tägliche Bereinigung arbeitet in kleinen Portionen (200 Einträge, höchstens 20 Sekunden je Lauf) und setzt bei Bedarf automatisch fort. Ein Eintrag, der sich einmal nicht löschen lässt, wird beim nächsten Lauf erneut versucht. Die Bereinigung entfernt außerdem alte Protokolle (Standard 30 Tage, einstellbar), erledigte Aufträge (30 Tage) und endgültig fehlgeschlagene Aufträge (90 Tage).
 
 **Endgültiges Löschen** (manuell, Aufbewahrungsfrist, Datenschutzanfrage oder Formularlöschung) entfernt in dieser Reihenfolge: offene Mail-/Integrationsaufträge (werden abgebrochen), Dateien und Dateiverweise, Antworten, Notizen und den Eintrag selbst. Erweiterungen werden über das Ereignis `form_captain_entry_deleted_v1` informiert. Das technische Protokoll enthält danach nur noch die Eintrags-ID und den Löschgrund.
 

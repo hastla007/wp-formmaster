@@ -40,7 +40,7 @@ final class OperationSettingsTest extends TestCase {
 
 	public function tear_down(): void {
 		$_SERVER = $this->server;
-		foreach ( array( 'form_captain_log_level_v1', 'form_captain_log_days_v1', 'form_captain_limits_v1', 'form_captain_client_ip', 'form_captain_country_presets_v1' ) as $hook ) {
+		foreach ( array( 'form_captain_log_level_v1', 'form_captain_log_days_v1', 'form_captain_limits_v1', 'form_captain_client_ip', 'form_captain_trusted_proxy_hops_v1', 'form_captain_country_presets_v1' ) as $hook ) {
 			remove_all_filters( $hook );
 		}
 		Settings::flush_caches();
@@ -118,6 +118,45 @@ final class OperationSettingsTest extends TestCase {
 		$this->assertArrayHasKey( 'privacy.log_days', $errors );
 	}
 
+	// REV-FC-04 ------------------------------------------------------------
+
+	public function test_spoofed_forwarded_for_addresses_are_ignored(): void {
+		$_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+		Settings::set_group( 'spam', array( 'client_ip_source' => 'x_forwarded_for' ) );
+
+		// The visitor sends a forged header; the own proxy appends the address it saw.
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '1.2.3.4, 5.6.7.8, 203.0.113.50';
+		$this->assertSame( '203.0.113.50', RateLimiter::client_ip(), 'forged leading addresses do not change the address' );
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '9.9.9.9,203.0.113.50';
+		$this->assertSame( '203.0.113.50', RateLimiter::client_ip(), 'a different forged address gives the same bucket' );
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = 'not-an-ip, , 2001:db8::5 ';
+		$this->assertSame( '2001:db8::5', RateLimiter::client_ip(), 'garbage and empty items on the left are ignored' );
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.50, bogus';
+		$this->assertSame( '10.0.0.1', RateLimiter::client_ip(), 'invalid rightmost entry falls back to the direct address' );
+
+		// Two own proxies (CDN + load balancer): the second entry from the right.
+		$hops = static fn(): int => 2;
+		add_filter( 'form_captain_trusted_proxy_hops_v1', $hops );
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '1.2.3.4, 203.0.113.50, 10.0.0.2';
+		$this->assertSame( '203.0.113.50', RateLimiter::client_ip() );
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.50';
+		$this->assertSame( '10.0.0.1', RateLimiter::client_ip(), 'list shorter than the hops: direct address' );
+		remove_filter( 'form_captain_trusted_proxy_hops_v1', $hops );
+
+		// Bounded 1–10.
+		$zero = static fn(): int => 0;
+		add_filter( 'form_captain_trusted_proxy_hops_v1', $zero );
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '1.2.3.4, 203.0.113.50';
+		$this->assertSame( '203.0.113.50', RateLimiter::client_ip(), '0 counts as 1' );
+		remove_filter( 'form_captain_trusted_proxy_hops_v1', $zero );
+		$many = static fn(): int => 99;
+		add_filter( 'form_captain_trusted_proxy_hops_v1', $many );
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = implode( ', ', array_merge( array( '203.0.113.50' ), array_fill( 0, 9, '10.0.0.9' ) ) );
+		$this->assertSame( '203.0.113.50', RateLimiter::client_ip(), '99 counts as 10' );
+		remove_filter( 'form_captain_trusted_proxy_hops_v1', $many );
+		unset( $_SERVER['HTTP_X_FORWARDED_FOR'] );
+	}
+
 	// SET-FC-16 ------------------------------------------------------------
 
 	public function test_client_ip_source(): void {
@@ -130,7 +169,10 @@ final class OperationSettingsTest extends TestCase {
 		Settings::set_group( 'spam', array( 'client_ip_source' => 'cf_connecting_ip' ) );
 		$this->assertSame( '203.0.113.5', RateLimiter::client_ip() );
 		Settings::set_group( 'spam', array( 'client_ip_source' => 'x_forwarded_for' ) );
-		$this->assertSame( '198.51.100.7', RateLimiter::client_ip(), 'first address of the list' );
+		$this->assertSame( '10.0.0.1', RateLimiter::client_ip(), 'REV-FC-04: rightmost address, the one the own proxy appended' );
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.7';
+		$this->assertSame( '198.51.100.7', RateLimiter::client_ip(), 'single address' );
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '10.0.0.1, 203.0.113.9';
 		Settings::set_group( 'spam', array( 'client_ip_source' => 'x_real_ip' ) );
 		$this->assertSame( '2001:db8::1', RateLimiter::client_ip() );
 

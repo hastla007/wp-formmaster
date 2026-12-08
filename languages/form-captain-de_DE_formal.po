@@ -6666,8 +6666,8 @@ msgid "CF-Connecting-IP header (Cloudflare)"
 msgstr "Kopfzeile CF-Connecting-IP (Cloudflare)"
 
 #: src/Settings/SettingsSchema.php:332
-msgid "X-Forwarded-For header (first address)"
-msgstr "Kopfzeile X-Forwarded-For (erste Adresse)"
+msgid "X-Forwarded-For header (last address, added by your proxy)"
+msgstr "Kopfzeile X-Forwarded-For (letzte Adresse, von Ihrem Proxy angefügt)"
 
 #: src/Settings/SettingsSchema.php:333
 msgid "X-Real-IP header"
@@ -6681,13 +6681,16 @@ msgstr "Besucheradresse für die Sendebegrenzung"
 msgid ""
 "Only choose a header if your website is really behind this service (CDN, "
 "proxy or load balancer). Otherwise visitors can fake the header and bypass "
-"rate limiting. The address is only used for the pseudonymous rate-limit hash "
-"and is never stored."
+"rate limiting. With X-Forwarded-For, the last address in the list is used, "
+"the one your proxy added; earlier addresses can be faked. The address is "
+"only used for the pseudonymous rate-limit hash and is never stored."
 msgstr ""
 "Wählen Sie eine Kopfzeile nur, wenn Ihre Website wirklich hinter diesem "
 "Dienst steht (CDN, Proxy oder Lastverteiler). Sonst können Besucher die "
-"Kopfzeile fälschen und die Sendebegrenzung umgehen. Die Adresse wird nur für "
-"den pseudonymen Hash der Sendebegrenzung verwendet und nie gespeichert."
+"Kopfzeile fälschen und die Sendebegrenzung umgehen. Bei X-Forwarded-For wird "
+"die letzte Adresse der Liste verwendet, die Ihr Proxy angefügt hat; frühere "
+"Adressen lassen sich fälschen. Die Adresse wird nur für den pseudonymen Hash "
+"der Sendebegrenzung verwendet und nie gespeichert."
 
 #: src/Settings/SettingsSchema.php:342
 msgid "Submissions per visitor across all forms in the rate-limit window"

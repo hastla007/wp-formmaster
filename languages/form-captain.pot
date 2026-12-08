@@ -6011,7 +6011,7 @@ msgid "CF-Connecting-IP header (Cloudflare)"
 msgstr ""
 
 #: src/Settings/SettingsSchema.php:332
-msgid "X-Forwarded-For header (first address)"
+msgid "X-Forwarded-For header (last address, added by your proxy)"
 msgstr ""
 
 #: src/Settings/SettingsSchema.php:333
@@ -6026,8 +6026,9 @@ msgstr ""
 msgid ""
 "Only choose a header if your website is really behind this service (CDN, "
 "proxy or load balancer). Otherwise visitors can fake the header and bypass "
-"rate limiting. The address is only used for the pseudonymous rate-limit hash "
-"and is never stored."
+"rate limiting. With X-Forwarded-For, the last address in the list is used, "
+"the one your proxy added; earlier addresses can be faked. The address is "
+"only used for the pseudonymous rate-limit hash and is never stored."
 msgstr ""
 
 #: src/Settings/SettingsSchema.php:342

@@ -15,7 +15,7 @@ Methode: STRIDE je Angriffsfläche. Jede Schutzregel hat eine ID `T-<FLÄCHE>-nn
 | A-01 | Feldwerte von Einsendungen (personenbezogen) | Vertraulichkeit, Integrität, Löschbarkeit | `fc_entry_values` |
 | A-02 | Entry-Metadaten, Status, Notizen | Integrität, Vertraulichkeit | `fc_entries`, `fc_entry_notes` |
 | A-03 | Formularschema + Versionen (inkl. Consent-Text) | Integrität (Nachweis), Verfügbarkeit | `fc_forms`, `fc_form_versions` |
-| A-04 | Hochgeladene Dateien (Pro) | Vertraulichkeit, Integrität, Server-Sicherheit | private Ablage, `fc_files` |
+| A-04 | Hochgeladene Dateien (Pro) | Vertraulichkeit, Integrität, Server-Sicherheit | private Ablage, `{prefix}fcp_files` (Pro) |
 | A-05 | Plugin-Secret `form_captain_secret`, Tages-Salt, Webhook-Secrets, Connector-Credentials | Vertraulichkeit | Optionen (autoload=no) / `wp-config.php` |
 | A-06 | Outbox-Jobs (Zustellzustand, Idempotenz) | Integrität, Verfügbarkeit | `fc_jobs` |
 | A-07 | Benachrichtigungskonfiguration (Empfänger, Reply-To) | Integrität (kein Missbrauch als Relay) | Formularschema |
@@ -57,7 +57,7 @@ flowchart TB
   V -->|TB-1: POST Werte, Token, _fc_ctx, Dateien| SUB[Submission-Service]
   SUB --> RL[(fc_rate_limits)]
   SUB --> DB[(fc_entries / fc_entry_values)]
-  SUB --> FILES[(private Ablage + fc_files)]
+  SUB --> FILES[(private Ablage + fcp_files, Pro)]
   SUB -->|nach Commit| JOBS[(fc_jobs)]
   CRON[WP-Cron form_captain_process_jobs] -->|TB-8| JOBS
   JOBS --> MAILW[Mail-Handler] -->|TB-3| MTA[Mailserver]
@@ -236,6 +236,8 @@ Legende: S = Spoofing, T = Tampering, R = Repudiation, I = Information Disclosur
 
 ### 6.6 Upload (T-UPL, Pro)
 
+Form Captain Pro speichert Upload-Datensätze in seiner eigenen Tabelle `{prefix}fcp_files`, nicht in der Kerntabelle `fc_files` (datenmodell.md: Altlast, von Pro ungenutzt). Wo die Regeln unten und in 6.7 `fc_files` nennen, ist der Upload-Datensatz von Pro gemeint.
+
 | ID | Regel | TODO |
 |---|---|---|
 | T-UPL-01 | Allowlist je Feld aus fester Tabelle Endung ↔ MIME (z. B. `pdf`↔`application/pdf`, `jpg/jpeg`↔`image/jpeg`, `png`↔`image/png`, `webp`↔`image/webp`, `txt`↔`text/plain`, `docx`↔`application/vnd.openxmlformats-officedocument.wordprocessingml.document`). Datei wird nur angenommen, wenn Endung **und** per `finfo` (Magic Bytes) ermittelter MIME übereinstimmen (`wp_check_filetype_and_ext` + eigene Prüfung). | P7-08, P7-15 |
@@ -244,7 +246,7 @@ Legende: S = Spoofing, T = Tampering, R = Repudiation, I = Information Disclosur
 | T-UPL-04 | Gespeicherter Name (`fc_files.storage_key`): 32 Hex-Zeichen, keine Endung; Originalname nur in `fc_files.original_name` (sanitize_file_name, max. 255 Zeichen), nie im Dateisystem. | P7-08 |
 | T-UPL-05 | Größen: Default 5 MB je Datei, 20 MB je Submission, max. 5 Dateien je Feld; Limit ≤ `upload_max_filesize`. Prüfung vor dem Verschieben; Überschreitung `payload_too_large`. | P7-08 |
 | T-UPL-06 | Komprimierte/expandierende Formate: `zip`, `gz`, `7z`, `rar`, `tar` standardmäßig nicht erlaubt; werden sie freigeschaltet, wird nie serverseitig entpackt. Bilder: Pixelzahl ≤ 40 MP (aus Header, vor Dekodierung) – sonst `rejected`. Office-Dateien (`docx`) nicht entpackt/geparst. PDFs werden nicht gerendert. | P7-15 |
-| T-UPL-07 | Status-Pipeline `quarantine` → Prüfungen T-UPL-01…06 → optionaler Scanner-Filter `form_captain_scan_file_v1` (Rückgabe `clean`/`rejected`/`error`) → `clean`. Nur `clean` ist abrufbar; `error` bleibt in Quarantäne mit Admin-Hinweis. | P7-15 |
+| T-UPL-07 | Prüfungen T-UPL-01…06 → optionaler Scanner-Filter von Form Captain Pro `form_captain_pro_scan_upload` (Argumente `'clean'`, temporärer Pfad, Prüfergebnis; Rückgabe `clean`, `pending` oder `infected`; captain-pro `docs/FORM-PRO.md`, Uploads). `infected` → Feld abgelehnt (`file_rejected`), die Datei wird nicht gespeichert. `pending` → Datei wird gespeichert, aber zurückgehalten und nie ausgeliefert (Pro selbst setzt den Status nicht nachträglich auf `clean`). Nur `clean` ist abrufbar. Der Kern hat keinen eigenen Scanner-Hook. | P7-15 |
 | T-UPL-08 | Upload erfolgt im selben Submission-Request (multipart) nach Token-/Rate-Limit-Prüfung; kein separater öffentlicher Upload-Endpunkt ohne Token. | P7-08 |
 
 ### 6.7 Downloads (T-DL)

@@ -7540,6 +7540,11 @@ msgid "Sensitive (not included in emails and connector actions by default)"
 msgstr ""
 "Sensibel (standardmässig nicht in E-Mails und Connector-Aktionen enthalten)"
 
+#. translators: %s: field label
+#: assets/src/editor.js:1132
+msgid "Settings for “%s” shown."
+msgstr "Einstellungen für „%s“ angezeigt."
+
 #: assets/src/editor.js:1141
 msgid "Add field"
 msgstr "Feld hinzufügen"

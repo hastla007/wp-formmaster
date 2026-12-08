@@ -20,6 +20,12 @@
 	var __ = wp.i18n.__;
 	var sprintf = wp.i18n.sprintf;
 	var apiFetch = wp.apiFetch;
+	/** Short screen-reader announcement (wp-a11y); the settings panel is no live region. */
+	var speak = function ( message ) {
+		if ( wp.a11y && wp.a11y.speak ) {
+			wp.a11y.speak( message, 'polite' );
+		}
+	};
 
 	var TYPES = {};
 	( boot.fieldTypes || [] ).forEach( function ( t ) {
@@ -1110,6 +1116,22 @@
 		var selected = props.selected;
 		var errors = props.errors;
 		var focusRef = useRef( null );
+		var announced = useRef( selected );
+
+		// Announce a change of the edited field once, instead of reading the whole panel (REV-FC-31).
+		useEffect( function () {
+			if ( announced.current === selected ) {
+				return;
+			}
+			announced.current = selected;
+			var shown = fields.filter( function ( f ) {
+				return f.id === selected;
+			} )[ 0 ];
+			if ( shown ) {
+				/* translators: %s: field label */
+				speak( sprintf( __( 'Settings for “%s” shown.', 'form-captain' ), fieldLabel( shown ) ) );
+			}
+		}, [ selected ] );
 
 		useEffect( function () {
 			if ( focusRef.current ) {
@@ -1236,7 +1258,7 @@
 		} );
 		var panel = el(
 			'div',
-			{ className: 'fc-settings-panel', 'aria-live': 'polite' },
+			{ className: 'fc-settings-panel' },
 			current
 				? el( FieldSettings, {
 					field: current,

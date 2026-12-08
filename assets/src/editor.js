@@ -1936,7 +1936,7 @@
 									value: value || '',
 									disabled: readOnly,
 									options: [ { value: '', label: __( '— Select —', 'form-captain' ) } ].concat( s.options.map( function ( o ) {
-										return { value: o, label: o };
+										return { value: o, label: ( s.option_labels && s.option_labels[ o ] ) || o };
 									} ) ),
 									onChange: onChange,
 								} );

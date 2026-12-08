@@ -560,14 +560,28 @@ final class ConnectorRegistry {
 			if ( ! is_array( $s ) || ! isset( $s['key'] ) || ! preg_match( self::KEY_PATTERN, (string) $s['key'] ) ) {
 				return new \WP_Error( 'invalid_request', __( 'Every action setting needs a valid key.', 'form-captain' ) );
 			}
-			$type       = in_array( $s['type'] ?? 'text', self::SETTING_TYPES, true ) ? (string) ( $s['type'] ?? 'text' ) : 'text';
+			$type = in_array( $s['type'] ?? 'text', self::SETTING_TYPES, true ) ? (string) ( $s['type'] ?? 'text' ) : 'text';
+			// `options` darf eine Liste von Werten oder eine Zuordnung Wert => Beschriftung sein.
+			// Gespeichert und geprüft wird immer der Wert; die Beschriftung dient nur der Anzeige.
+			$raw_options   = (array) ( $s['options'] ?? array() );
+			$options       = array();
+			$option_labels = array();
+			foreach ( $raw_options as $value => $label ) {
+				if ( ! is_scalar( $label ) ) {
+					continue;
+				}
+				$value                   = array_is_list( $raw_options ) ? (string) $label : (string) $value;
+				$options[]               = $value;
+				$option_labels[ $value ] = (string) $label;
+			}
 			$settings[] = array(
-				'key'      => (string) $s['key'],
-				'type'     => $type,
-				'label'    => (string) ( $s['label'] ?? $s['key'] ),
-				'required' => ! empty( $s['required'] ),
-				'options'  => array_map( 'strval', (array) ( $s['options'] ?? array() ) ),
-				'default'  => isset( $s['default'] ) && is_scalar( $s['default'] ) ? (string) $s['default'] : '',
+				'key'           => (string) $s['key'],
+				'type'          => $type,
+				'label'         => (string) ( $s['label'] ?? $s['key'] ),
+				'required'      => ! empty( $s['required'] ),
+				'options'       => $options,
+				'option_labels' => $option_labels,
+				'default'       => isset( $s['default'] ) && is_scalar( $s['default'] ) ? (string) $s['default'] : '',
 			);
 		}
 		$mapping = array();

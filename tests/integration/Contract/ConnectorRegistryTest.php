@@ -168,4 +168,33 @@ final class ConnectorRegistryTest extends TestCase {
 		}
 		$this->assertNotSame( '', ConnectorRegistry::next_step( 'some_vendor_code' ) );
 	}
+
+	/**
+	 * Select-Optionen als Zuordnung Wert => Beschriftung: gespeichert und geprüft wird der Wert
+	 * (Befund BS-41 aus der Connector-Prüfung vom 08.12.2026: der Zweck fiel immer auf den Default zurück).
+	 */
+	public function test_select_options_accept_value_label_map(): void {
+		$def = ConnectorRegistry::normalize_definition(
+			array(
+				'label'    => 'X',
+				'contract' => '^1.0',
+				'settings' => array(
+					array( 'key' => 'purpose', 'type' => 'select', 'default' => 'demo', 'options' => array( 'demo' => 'Demo anfragen', 'support' => 'Support' ) ),
+					array( 'key' => 'size', 'type' => 'select', 'default' => 's', 'options' => array( 's', 'm' ) ),
+				),
+			)
+		);
+		$this->assertIsArray( $def );
+		$this->assertSame( array( 'demo', 'support' ), $def['settings'][0]['options'] );
+		$this->assertSame( array( 'demo' => 'Demo anfragen', 'support' => 'Support' ), $def['settings'][0]['option_labels'] );
+		$this->assertSame( array( 's', 'm' ), $def['settings'][1]['options'] );
+		$this->assertSame( array( 's' => 's', 'm' => 'm' ), $def['settings'][1]['option_labels'] );
+
+		$clean = ConnectorRegistry::sanitize_action_settings( $def, array( 'purpose' => 'support', 'size' => 'm' ) );
+		$this->assertSame( 'support', $clean['purpose'], 'Schlüssel bleibt erhalten' );
+		$this->assertSame( 'm', $clean['size'] );
+		$clean = ConnectorRegistry::sanitize_action_settings( $def, array( 'purpose' => 'Support', 'size' => 'x' ) );
+		$this->assertSame( 'demo', $clean['purpose'], 'Beschriftung ist kein gültiger Wert' );
+		$this->assertSame( 's', $clean['size'] );
+	}
 }

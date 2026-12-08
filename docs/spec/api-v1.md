@@ -54,7 +54,7 @@ Adapter registrieren sich ausschließlich in oder nach `form_captain_loaded_v1`.
 
 ```php
 [
-  'contract'   => '1.5.0',            // FORM_CAPTAIN_CONTRACT_VERSION beim Feuern
+  'contract'   => '1.6.0',            // FORM_CAPTAIN_CONTRACT_VERSION beim Feuern
   'entry_id'   => 123,
   'form_id'    => 7,
   'form_public_id' => 'a1b2c3d4e5f6g7h8',
@@ -75,7 +75,7 @@ Gefeuert **einmal** je Entry, nachdem `consent_withdrawn_gmt` gespeichert und of
 
 ```php
 [
-  'contract'       => '1.5.0',        // FORM_CAPTAIN_CONTRACT_VERSION beim Feuern
+  'contract'       => '1.6.0',        // FORM_CAPTAIN_CONTRACT_VERSION beim Feuern
   'entry_id'       => 123,
   'form_id'        => 7,
   'form_public_id' => 'a1b2c3d4e5f6g7h8',
@@ -177,7 +177,7 @@ Eine Aktion abonniert Ereignisse über `events` (Standard `['entry_created']`; u
 ```php
 [
   'event'          => 'entry_deleted',     // entry_created | entry_status_changed | consent_withdrawn | entry_deleted
-  'contract'       => '1.5.0',             // Vertragsversion beim Anlegen des Jobs
+  'contract'       => '1.6.0',             // Vertragsversion beim Anlegen des Jobs
   'entry_id'       => 123,
   'form_id'        => 7,
   'form_public_id' => 'a1b2c3d4e5f6g7h8',

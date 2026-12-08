@@ -4552,6 +4552,94 @@ msgstr ""
 msgid "Confirm submission"
 msgstr ""
 
+#: src/Mail/MailJobHandler.php:70
+msgid "Email could not be sent"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:71
+msgid ""
+"WordPress could not hand the email over for delivery. It is retried "
+"automatically; if it keeps failing, send a test email under Settings → Email "
+"and consider an SMTP plugin."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:74
+msgid "No recipient"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:75
+msgid ""
+"Enter at least one valid recipient address in the notification settings of "
+"the form, then send the email again."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:78
+msgid "No valid recipient address"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:79
+msgid ""
+"The submission contains no valid email address for this email. Check which "
+"field the form uses as recipient."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:82
+msgid "Waiting for double opt-in"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:83
+msgid ""
+"No action needed. The emails are sent once the submitter confirms the link "
+"in the confirmation email."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:86
+msgid "Too many emails to this address"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:87
+msgid ""
+"No action needed. The limit protects the address from mass emails; send the "
+"email again later if it is still needed."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:90
+msgid "Confirmation link expired"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:91
+msgid ""
+"No action needed. The confirmation link would already have expired when the "
+"email was due."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:94
+msgid "Submission marked as spam"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:95
+msgid ""
+"If the submission is not spam, mark it as not spam and send the email again."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:98
+msgid "Submission in the trash"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:99
+msgid ""
+"Restore the submission from the trash and send the email again if it is "
+"still needed."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:102
+msgid "Form deleted"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:103
+msgid "No action needed. The form was deleted before the email was sent."
+msgstr ""
+
 #: src/Mail/TestMail.php:37
 msgid "Unknown email type."
 msgstr ""

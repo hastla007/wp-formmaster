@@ -157,6 +157,24 @@ final class EntriesPageTest extends TestCase {
 		$this->assertSame( 'read', $this->entries()->find( $id )['status'], 'auto-read on open' );
 	}
 
+	public function test_delivery_status_explains_error_codes_with_next_step(): void {
+		global $wpdb;
+		$this->as_admin();
+		$form  = $this->create_published_form();
+		$entry = $this->make_entry( $form );
+		$mail  = $this->enqueue_mail( $entry, (int) $form['id'] );
+		$conf  = $this->enqueue_mail( $entry, (int) $form['id'], 'mail.confirmation' );
+		$table = \FormCaptain\Database\Tables::name( \FormCaptain\Database\Tables::JOBS );
+		$wpdb->update( $table, array( 'status' => 'dead', 'last_error_code' => 'mail_failed' ), array( 'id' => $mail ) );
+		$wpdb->update( $table, array( 'status' => 'failed', 'last_error_code' => 'consent_withdrawn' ), array( 'id' => $conf ) );
+
+		$html = $this->render( array( 'view' => (string) $entry ) );
+		// REV-FC-24: readable text and next step instead of the bare code.
+		$this->assertStringContainsString( 'Email could not be sent <code>mail_failed</code>', $html );
+		$this->assertStringContainsString( 'consider an SMTP plugin', $html );
+		$this->assertStringContainsString( 'Consent withdrawn <code>consent_withdrawn</code>', $html, 'shared codes come from the connector registry' );
+	}
+
 	public function test_reader_sees_notes_but_no_write_controls(): void {
 		$form = $this->create_published_form();
 		$id   = $this->make_entry( $form );

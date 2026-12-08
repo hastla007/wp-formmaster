@@ -5022,6 +5022,113 @@ msgstr ""
 msgid "Confirm submission"
 msgstr "Einsendung bestätigen"
 
+#: src/Mail/MailJobHandler.php:70
+msgid "Email could not be sent"
+msgstr "E-Mail konnte nicht gesendet werden"
+
+#: src/Mail/MailJobHandler.php:71
+msgid ""
+"WordPress could not hand the email over for delivery. It is retried "
+"automatically; if it keeps failing, send a test email under Settings → Email "
+"and consider an SMTP plugin."
+msgstr ""
+"WordPress konnte die E-Mail nicht zur Zustellung übergeben. Der Versand wird "
+"automatisch wiederholt; schlägt er weiter fehl, senden Sie unter "
+"Einstellungen → E-Mail eine Test-E-Mail und erwägen Sie ein SMTP-Plugin."
+
+#: src/Mail/MailJobHandler.php:74
+msgid "No recipient"
+msgstr "Kein Empfänger"
+
+#: src/Mail/MailJobHandler.php:75
+msgid ""
+"Enter at least one valid recipient address in the notification settings of "
+"the form, then send the email again."
+msgstr ""
+"Tragen Sie in den Benachrichtigungseinstellungen des Formulars mindestens "
+"eine gültige Empfängeradresse ein und senden Sie die E-Mail dann erneut."
+
+#: src/Mail/MailJobHandler.php:78
+msgid "No valid recipient address"
+msgstr "Keine gültige Empfängeradresse"
+
+#: src/Mail/MailJobHandler.php:79
+msgid ""
+"The submission contains no valid email address for this email. Check which "
+"field the form uses as recipient."
+msgstr ""
+"Die Einsendung enthält keine gültige E-Mail-Adresse für diese E-Mail. Prüfen "
+"Sie, welches Feld das Formular als Empfänger verwendet."
+
+#: src/Mail/MailJobHandler.php:82
+msgid "Waiting for double opt-in"
+msgstr "Wartet auf Double-Opt-in"
+
+#: src/Mail/MailJobHandler.php:83
+msgid ""
+"No action needed. The emails are sent once the submitter confirms the link "
+"in the confirmation email."
+msgstr ""
+"Keine Aktion erforderlich. Die E-Mails werden gesendet, sobald die "
+"einsendende Person den Link in der Bestätigungs-E-Mail bestätigt."
+
+#: src/Mail/MailJobHandler.php:86
+msgid "Too many emails to this address"
+msgstr "Zu viele E-Mails an diese Adresse"
+
+#: src/Mail/MailJobHandler.php:87
+msgid ""
+"No action needed. The limit protects the address from mass emails; send the "
+"email again later if it is still needed."
+msgstr ""
+"Keine Aktion erforderlich. Die Begrenzung schützt die Adresse vor Massen-E-"
+"Mails; senden Sie die E-Mail später erneut, falls sie noch benötigt wird."
+
+#: src/Mail/MailJobHandler.php:90
+msgid "Confirmation link expired"
+msgstr "Bestätigungslink abgelaufen"
+
+#: src/Mail/MailJobHandler.php:91
+msgid ""
+"No action needed. The confirmation link would already have expired when the "
+"email was due."
+msgstr ""
+"Keine Aktion erforderlich. Der Bestätigungslink wäre beim geplanten Versand "
+"bereits abgelaufen gewesen."
+
+#: src/Mail/MailJobHandler.php:94
+msgid "Submission marked as spam"
+msgstr "Einsendung als Spam markiert"
+
+#: src/Mail/MailJobHandler.php:95
+msgid ""
+"If the submission is not spam, mark it as not spam and send the email again."
+msgstr ""
+"Falls die Einsendung kein Spam ist, markieren Sie sie als „Kein Spam“ und "
+"senden Sie die E-Mail erneut."
+
+#: src/Mail/MailJobHandler.php:98
+msgid "Submission in the trash"
+msgstr "Einsendung im Papierkorb"
+
+#: src/Mail/MailJobHandler.php:99
+msgid ""
+"Restore the submission from the trash and send the email again if it is "
+"still needed."
+msgstr ""
+"Stellen Sie die Einsendung aus dem Papierkorb wieder her und senden Sie die "
+"E-Mail erneut, falls sie noch benötigt wird."
+
+#: src/Mail/MailJobHandler.php:102
+msgid "Form deleted"
+msgstr "Formular gelöscht"
+
+#: src/Mail/MailJobHandler.php:103
+msgid "No action needed. The form was deleted before the email was sent."
+msgstr ""
+"Keine Aktion erforderlich. Das Formular wurde gelöscht, bevor die E-Mail "
+"gesendet wurde."
+
 #: src/Mail/TestMail.php:37
 msgid "Unknown email type."
 msgstr "Unbekannte E-Mail-Art."

@@ -22,8 +22,11 @@ if ( ! class_exists( '\WP_List_Table' ) ) {
 
 final class FormsListTable extends \WP_List_Table {
 
-	/** @var array<int,int> */
+	/** @var array<int,int> form_id => entries without trash/spam (column "Entries") */
 	private array $counts = array();
+
+	/** @var array<int,int> form_id => all entries (delete action) */
+	private array $totals = array();
 
 	public function __construct( private FormRepository $forms ) {
 		parent::__construct(
@@ -68,8 +71,8 @@ final class FormsListTable extends \WP_List_Table {
 		$orderby = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'updated_gmt';
 		$order   = isset( $_GET['order'] ) && 'asc' === strtolower( sanitize_key( wp_unslash( $_GET['order'] ) ) ) ? 'ASC' : 'DESC';
 		// phpcs:enable
-		$per_page              = 20;
-		$result                = $this->forms->list(
+		$per_page = 20;
+		$result   = $this->forms->list(
 			array(
 				'status'   => self::current_status(),
 				'search'   => $search,
@@ -79,7 +82,11 @@ final class FormsListTable extends \WP_List_Table {
 				'order'    => $order,
 			)
 		);
-		$this->counts          = $this->forms->entry_counts();
+		// One grouped query for all rows instead of one per row (REV-FC-26).
+		foreach ( $this->forms->entry_status_counts() as $form_id => $by_status ) {
+			$this->totals[ $form_id ] = (int) array_sum( $by_status );
+			$this->counts[ $form_id ] = (int) array_sum( array_diff_key( $by_status, array_flip( array( 'trash', 'spam' ) ) ) );
+		}
 		$this->items           = $result['items'];
 		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns(), 'title' );
 		$this->set_pagination_args(
@@ -103,13 +110,10 @@ final class FormsListTable extends \WP_List_Table {
 			'archived'  => __( 'Archived', 'form-captain' ),
 		);
 		$views   = array();
+		$counts  = $this->forms->status_counts();
 		foreach ( $labels as $status => $label ) {
-			$count                     = $this->forms->list(
-				array(
-					'status'   => $status,
-					'per_page' => 1,
-				)
-			)['total'];
+			// "All" means all but archived, like FormRepository::list().
+			$count                     = '' === $status ? array_sum( $counts ) - $counts['archived'] : ( $counts[ $status ] ?? 0 );
 			$url                       = '' === $status ? $base : add_query_arg( 'status', $status, $base );
 			$views[ $status ?: 'all' ] = sprintf(
 				'<a href="%s"%s>%s <span class="count">(%d)</span></a>',
@@ -168,7 +172,7 @@ final class FormsListTable extends \WP_List_Table {
 		if ( in_array( $item['status'], array( 'published', 'paused' ), true ) && current_user_can( Capabilities::EDIT_ENTRIES ) ) {
 			$actions['import_entries'] = '<a href="' . esc_url( EntryImportAdmin::page_url( $id ) ) . '">' . esc_html__( 'Import entries', 'form-captain' ) . '</a>';
 		}
-		$total = FormsPage::entry_total( $id );
+		$total = $this->totals[ $id ] ?? 0;
 		if ( 0 === $total ) {
 			$actions['delete'] = '<a class="submitdelete" href="' . esc_url( FormsPage::action_url( 'delete', $id ) ) . '" onclick="return window.confirm(this.dataset.confirm);" data-confirm="' . esc_attr__( 'Delete this form permanently?', 'form-captain' ) . '">' . esc_html__( 'Delete', 'form-captain' ) . '</a>';
 		} elseif ( current_user_can( Capabilities::DELETE_ENTRIES ) ) {

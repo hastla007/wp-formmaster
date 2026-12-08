@@ -815,8 +815,10 @@ msgstr "Diese Einsendungen anzeigen"
 #. translators: %s: number of days
 #: src/Admin/EntriesPage.php:331
 #, php-format
-msgid "Items in the trash are deleted permanently after %s days."
-msgstr "Einträge im Papierkorb werden nach %s Tagen endgültig gelöscht."
+msgid "Items in the trash are deleted permanently after %s day."
+msgid_plural "Items in the trash are deleted permanently after %s days."
+msgstr[0] "Einträge im Papierkorb werden nach %s Tag endgültig gelöscht."
+msgstr[1] "Einträge im Papierkorb werden nach %s Tagen endgültig gelöscht."
 
 #: src/Admin/EntriesPage.php:348
 msgid "Search submissions"
@@ -1812,6 +1814,18 @@ msgstr ""
 "Einige Einstellungen wurden nicht gespeichert. Bitte prüfen Sie die "
 "markierten Felder."
 
+#. translators: %s: contrast ratio, e.g. "3.9"
+#: src/Admin/SettingsPage.php:159
+#, php-format
+msgid ""
+"Button text on this accent color only reaches a contrast of %s:1, even with "
+"the automatically chosen text color. At least 4.5:1 is recommended; choose a "
+"darker or lighter color."
+msgstr ""
+"Die Schrift auf Schaltflächen erreicht mit dieser Akzentfarbe nur einen "
+"Kontrast von %s:1, auch mit der automatisch gewählten Schriftfarbe. "
+"Empfohlen sind mindestens 4,5:1; wählen Sie eine dunklere oder hellere Farbe."
+
 #: src/Admin/SettingsPage.php:163
 msgid "Unknown country profile."
 msgstr "Unbekanntes Länderprofil."
@@ -2086,16 +2100,20 @@ msgid "Submissions are deleted permanently %s after they were received."
 msgstr "Einsendungen werden %s nach dem Eingang endgültig gelöscht."
 
 #. translators: 1: number of submissions, 2: date
-#: src/Admin/SettingsPage.php:845
+#: src/Admin/SettingsPage.php:865
 #, php-format
-msgid "Affects %1$s submissions; earliest deletion on %2$s."
-msgstr "Betrifft %1$s Einsendungen; früheste Löschung am %2$s."
+msgid "Affects %1$s submission; earliest deletion on %2$s."
+msgid_plural "Affects %1$s submissions; earliest deletion on %2$s."
+msgstr[0] "Betrifft %1$s Einsendung; früheste Löschung am %2$s."
+msgstr[1] "Betrifft %1$s Einsendungen; früheste Löschung am %2$s."
 
 #. translators: %s: number of submissions
-#: src/Admin/SettingsPage.php:847
+#: src/Admin/SettingsPage.php:867
 #, php-format
-msgid "Affects %s submissions; nothing is deleted automatically."
-msgstr "Betrifft %s Einsendungen; es wird nichts automatisch gelöscht."
+msgid "Affects %s submission; nothing is deleted automatically."
+msgid_plural "Affects %s submissions; nothing is deleted automatically."
+msgstr[0] "Betrifft %s Einsendung; es wird nichts automatisch gelöscht."
+msgstr[1] "Betrifft %s Einsendungen; es wird nichts automatisch gelöscht."
 
 #: src/Admin/SettingsPage.php:848
 msgid "Current setting"
@@ -3582,6 +3600,10 @@ msgstr "Mit %s markierte Felder sind Pflichtfelder."
 msgid "Leave this field empty"
 msgstr "Dieses Feld leer lassen"
 
+#: src/Frontend/Renderer.php:327
+msgid "(required)"
+msgstr "(Pflichtfeld)"
+
 #: src/Frontend/Renderer.php:351
 msgid "Privacy policy"
 msgstr "Datenschutzerklärung"
@@ -3954,8 +3976,10 @@ msgstr "Alle Zeilen wurden geprüft. Es wurde noch nichts gespeichert."
 #. translators: %s: number of entries
 #: src/Import/EntryImportAdmin.php:492
 #, php-format
-msgid "Import %s entries"
-msgstr "%s Einträge importieren"
+msgid "Import %s entry"
+msgid_plural "Import %s entries"
+msgstr[0] "%s Eintrag importieren"
+msgstr[1] "%s Einträge importieren"
 
 #: src/Import/EntryImportAdmin.php:501
 msgid "No row can be imported. Please check the mapping or the file."
@@ -3987,10 +4011,12 @@ msgstr ""
 "importiert."
 
 #. translators: %s: number of entries
-#: src/Import/EntryImportAdmin.php:535
+#: src/Import/EntryImportAdmin.php:536
 #, php-format
-msgid "This import was reverted; %s entries were deleted."
-msgstr "Dieser Import wurde zurückgenommen; %s Einträge wurden gelöscht."
+msgid "This import was reverted; %s entry was deleted."
+msgid_plural "This import was reverted; %s entries were deleted."
+msgstr[0] "Dieser Import wurde zurückgenommen; %s Eintrag wurde gelöscht."
+msgstr[1] "Dieser Import wurde zurückgenommen; %s Einträge wurden gelöscht."
 
 #: src/Import/EntryImportAdmin.php:542
 msgid "Import another file"
@@ -5006,6 +5032,113 @@ msgstr ""
 msgid "Confirm submission"
 msgstr "Einsendung bestätigen"
 
+#: src/Mail/MailJobHandler.php:70
+msgid "Email could not be sent"
+msgstr "E-Mail konnte nicht gesendet werden"
+
+#: src/Mail/MailJobHandler.php:71
+msgid ""
+"WordPress could not hand the email over for delivery. It is retried "
+"automatically; if it keeps failing, send a test email under Settings → Email "
+"and consider an SMTP plugin."
+msgstr ""
+"WordPress konnte die E-Mail nicht zur Zustellung übergeben. Der Versand wird "
+"automatisch wiederholt; schlägt er weiter fehl, senden Sie unter "
+"Einstellungen → E-Mail eine Test-E-Mail und erwägen Sie ein SMTP-Plugin."
+
+#: src/Mail/MailJobHandler.php:74
+msgid "No recipient"
+msgstr "Kein Empfänger"
+
+#: src/Mail/MailJobHandler.php:75
+msgid ""
+"Enter at least one valid recipient address in the notification settings of "
+"the form, then send the email again."
+msgstr ""
+"Tragen Sie in den Benachrichtigungseinstellungen des Formulars mindestens "
+"eine gültige Empfängeradresse ein und senden Sie die E-Mail dann erneut."
+
+#: src/Mail/MailJobHandler.php:78
+msgid "No valid recipient address"
+msgstr "Keine gültige Empfängeradresse"
+
+#: src/Mail/MailJobHandler.php:79
+msgid ""
+"The submission contains no valid email address for this email. Check which "
+"field the form uses as recipient."
+msgstr ""
+"Die Einsendung enthält keine gültige E-Mail-Adresse für diese E-Mail. Prüfen "
+"Sie, welches Feld das Formular als Empfänger verwendet."
+
+#: src/Mail/MailJobHandler.php:82
+msgid "Waiting for double opt-in"
+msgstr "Wartet auf Double-Opt-in"
+
+#: src/Mail/MailJobHandler.php:83
+msgid ""
+"No action needed. The emails are sent once the submitter confirms the link "
+"in the confirmation email."
+msgstr ""
+"Keine Aktion erforderlich. Die E-Mails werden gesendet, sobald die "
+"einsendende Person den Link in der Bestätigungs-E-Mail bestätigt."
+
+#: src/Mail/MailJobHandler.php:86
+msgid "Too many emails to this address"
+msgstr "Zu viele E-Mails an diese Adresse"
+
+#: src/Mail/MailJobHandler.php:87
+msgid ""
+"No action needed. The limit protects the address from mass emails; send the "
+"email again later if it is still needed."
+msgstr ""
+"Keine Aktion erforderlich. Die Begrenzung schützt die Adresse vor Massen-E-"
+"Mails; senden Sie die E-Mail später erneut, falls sie noch benötigt wird."
+
+#: src/Mail/MailJobHandler.php:90
+msgid "Confirmation link expired"
+msgstr "Bestätigungslink abgelaufen"
+
+#: src/Mail/MailJobHandler.php:91
+msgid ""
+"No action needed. The confirmation link would already have expired when the "
+"email was due."
+msgstr ""
+"Keine Aktion erforderlich. Der Bestätigungslink wäre beim geplanten Versand "
+"bereits abgelaufen gewesen."
+
+#: src/Mail/MailJobHandler.php:94
+msgid "Submission marked as spam"
+msgstr "Einsendung als Spam markiert"
+
+#: src/Mail/MailJobHandler.php:95
+msgid ""
+"If the submission is not spam, mark it as not spam and send the email again."
+msgstr ""
+"Falls die Einsendung kein Spam ist, markieren Sie sie als „Kein Spam“ und "
+"senden Sie die E-Mail erneut."
+
+#: src/Mail/MailJobHandler.php:98
+msgid "Submission in the trash"
+msgstr "Einsendung im Papierkorb"
+
+#: src/Mail/MailJobHandler.php:99
+msgid ""
+"Restore the submission from the trash and send the email again if it is "
+"still needed."
+msgstr ""
+"Stellen Sie die Einsendung aus dem Papierkorb wieder her und senden Sie die "
+"E-Mail erneut, falls sie noch benötigt wird."
+
+#: src/Mail/MailJobHandler.php:102
+msgid "Form deleted"
+msgstr "Formular gelöscht"
+
+#: src/Mail/MailJobHandler.php:103
+msgid "No action needed. The form was deleted before the email was sent."
+msgstr ""
+"Keine Aktion erforderlich. Das Formular wurde gelöscht, bevor die E-Mail "
+"gesendet wurde."
+
 #: src/Mail/TestMail.php:37
 msgid "Unknown email type."
 msgstr "Unbekannte E-Mail-Art."
@@ -5131,8 +5264,10 @@ msgstr ""
 #. translators: %s: number of submissions
 #: src/Privacy/PrivacyIntegration.php:365
 #, php-format
-msgid "%s form submissions were anonymized."
-msgstr "%s Formular-Einsendungen wurden anonymisiert."
+msgid "%s form submission was anonymized."
+msgid_plural "%s form submissions were anonymized."
+msgstr[0] "%s Formular-Einsendung wurde anonymisiert."
+msgstr[1] "%s Formular-Einsendungen wurden anonymisiert."
 
 #: src/Privacy/PrivacyIntegration.php:368
 msgid ""
@@ -6299,8 +6434,13 @@ msgid "Accent color"
 msgstr "Akzentfarbe"
 
 #: src/Settings/SettingsSchema.php:137
-msgid "Used for buttons and focus outlines with base styles only."
-msgstr "Wird nur bei Basisstilen für Schaltflächen und Fokusrahmen verwendet."
+msgid ""
+"Used for buttons with base styles only. The button text is white or dark, "
+"whichever is easier to read; focus outlines use the text color."
+msgstr ""
+"Wird nur bei Basisstilen für Schaltflächen verwendet. Die Schrift auf "
+"Schaltflächen ist weiss oder dunkel, je nachdem, was besser lesbar ist; "
+"Fokusrahmen verwenden die Textfarbe."
 
 #: src/Settings/SettingsSchema.php:143
 msgid "Corner radius (pixels)"
@@ -7071,26 +7211,32 @@ msgstr ""
 msgid "Options"
 msgstr "Optionen"
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:316
 msgid "Label of option %d"
 msgstr "Bezeichnung von Option %d"
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:334
 msgid "Value of option %d"
 msgstr "Wert von Option %d"
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:345
 msgid "Move option %d up"
 msgstr "Option %d nach oben verschieben"
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:355
 msgid "Move option %d down"
 msgstr "Option %d nach unten verschieben"
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:366
 msgid "Remove option %d"
 msgstr "Option %d entfernen"
 
+#. translators: %d: number of the new option
 #: assets/src/editor.js:382
 msgid "Option %d"
 msgstr "Option %d"
@@ -7194,6 +7340,7 @@ msgid "This is not valid JSON yet; the last valid value is kept."
 msgstr ""
 "Das ist noch kein gültiges JSON; der letzte gültige Wert bleibt erhalten."
 
+#. translators: %s: field type, e.g. "Email"
 #: assets/src/editor.js:739
 msgid "%s – settings"
 msgstr "%s – Einstellungen"
@@ -7231,6 +7378,7 @@ msgstr ""
 msgid "Consent text"
 msgstr "Einwilligungstext"
 
+#. translators: %d: revision number of the consent text
 #: assets/src/editor.js:796
 msgid ""
 "Revision %d – changing the text creates a new revision, earlier entries keep "
@@ -7395,6 +7543,11 @@ msgid "Sensitive (not included in emails and connector actions by default)"
 msgstr ""
 "Sensibel (standardmässig nicht in E-Mails und Connector-Aktionen enthalten)"
 
+#. translators: %s: field label
+#: assets/src/editor.js:1132
+msgid "Settings for “%s” shown."
+msgstr "Einstellungen für „%s“ angezeigt."
+
 #: assets/src/editor.js:1141
 msgid "Add field"
 msgstr "Feld hinzufügen"
@@ -7428,18 +7581,22 @@ msgstr "sensibel"
 msgid "Needs attention"
 msgstr "Prüfung erforderlich"
 
+#. translators: %s: field label
 #: assets/src/editor.js:1211
 msgid "Move “%s” up"
 msgstr "„%s“ nach oben verschieben"
 
+#. translators: %s: field label
 #: assets/src/editor.js:1214
 msgid "Move “%s” down"
 msgstr "„%s“ nach unten verschieben"
 
+#. translators: %s: field label
 #: assets/src/editor.js:1217
 msgid "Duplicate “%s”"
 msgstr "„%s“ duplizieren"
 
+#. translators: %s: field label
 #: assets/src/editor.js:1220
 msgid "Remove “%s”"
 msgstr "„%s“ entfernen"
@@ -7473,6 +7630,7 @@ msgstr "Die Anfrage ist fehlgeschlagen."
 msgid "Send test to me"
 msgstr "Test an mich senden"
 
+#. translators: %s: email address of the current user
 #: assets/src/editor.js:1327
 msgid ""
 "Sends this email with sample values to your own address (%s), never to the "
@@ -7532,6 +7690,7 @@ msgstr ""
 msgid "Send an email for every new entry"
 msgstr "Bei jedem neuen Eintrag eine E-Mail senden"
 
+#. translators: %s: administration email address of the site
 #: assets/src/editor.js:1458
 msgid "One address per line. {admin_email} stands for %s."
 msgstr "Eine Adresse pro Zeile. {admin_email} steht für %s."
@@ -7540,6 +7699,7 @@ msgstr "Eine Adresse pro Zeile. {admin_email} steht für %s."
 msgid "Reply-To field"
 msgstr "Antwort-an-Feld"
 
+#. translators: %s: comma-separated list of placeholders, e.g. "{form_title}, {entry_number}"
 #: assets/src/editor.js:1484
 msgid "Placeholders: %s"
 msgstr "Platzhalter: %s"
@@ -7571,6 +7731,7 @@ msgstr ""
 "Geht an das E-Mail-Feld, das mit „Die Bestätigungs-E-Mail an diese Adresse "
 "senden“ markiert ist."
 
+#. translators: %s: comma-separated list of placeholders, e.g. "{form_title}, {entry_number}"
 #: assets/src/editor.js:1547
 msgid ""
 "Placeholders: %s. Simple HTML is allowed: p, br, strong, em, b, i, ul, ol, "
@@ -7817,6 +7978,7 @@ msgstr "Einsendungen sind in der Vorschau deaktiviert."
 msgid "Form preview"
 msgstr "Formularvorschau"
 
+#. translators: %s: field label
 #: assets/src/editor.js:2233
 msgid "Remove the field “%s”? Existing entries keep their values."
 msgstr "Das Feld „%s“ entfernen? Vorhandene Einträge behalten ihre Werte."
@@ -7851,18 +8013,22 @@ msgstr "Status geändert."
 msgid "Published. Changes are now live."
 msgstr "Veröffentlicht. Die Änderungen sind jetzt live."
 
+#. translators: %s: field label
 #: assets/src/editor.js:2344
 msgid "Removed: %s"
 msgstr "Entfernt: %s"
 
+#. translators: %s: field label
 #: assets/src/editor.js:2347
 msgid "Now required: %s"
 msgstr "Jetzt Pflichtfeld: %s"
 
+#. translators: 1: field label, 2: comma-separated option values
 #: assets/src/editor.js:2350
 msgid "Options removed from %1$s: %2$s"
 msgstr "Aus %1$s entfernte Optionen: %2$s"
 
+#. translators: %s: field label
 #: assets/src/editor.js:2353
 msgid "Type changed: %s"
 msgstr "Typ geändert: %s"

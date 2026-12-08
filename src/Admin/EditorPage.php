@@ -51,7 +51,7 @@ final class EditorPage {
 		}
 		wp_enqueue_style( 'wp-components' );
 		wp_enqueue_style( self::HANDLE, Asset::url( 'editor.css' ), array( 'wp-components' ), Asset::version( 'editor.css' ) );
-		wp_enqueue_script( self::HANDLE, Asset::url( 'editor.js' ), array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-api-fetch' ), Asset::version( 'editor.js' ), true );
+		wp_enqueue_script( self::HANDLE, Asset::url( 'editor.js' ), array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-api-fetch', 'wp-a11y' ), Asset::version( 'editor.js' ), true );
 		wp_set_script_translations( self::HANDLE, 'form-captain', FORM_CAPTAIN_DIR . 'languages' );
 		// JSON_HEX_TAG: page titles and labels can never open/close tags or comments inside the inline <script> (SR-07).
 		wp_add_inline_script( self::HANDLE, 'window.formCaptainEditor = ' . wp_json_encode( $this->bootstrap( $id ), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );

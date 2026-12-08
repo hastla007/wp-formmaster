@@ -138,6 +138,7 @@ fieldset.fc-field {
 /* ---- Base mode ---- */
 .fc-mode-base {
 	--fc-accent: #2271b1;
+	--fc-accent-text: #fff;
 	--fc-border: #8c8f94;
 	--fc-radius: 4px;
 	--fc-bg: #fff;
@@ -157,13 +158,14 @@ fieldset.fc-field {
 .fc-mode-base .fc-field input:focus,
 .fc-mode-base .fc-field select:focus,
 .fc-mode-base .fc-field textarea:focus {
-	outline: 2px solid var(--fc-accent);
+	/* Text colour, not the accent: a light accent would make the focus invisible (WCAG 2.4.7, 1.4.11). */
+	outline: 2px solid var(--fc-text);
 	outline-offset: 1px;
 }
 
 .fc-mode-base .fc-submit {
 	background: var(--fc-accent);
-	color: #fff;
+	color: var(--fc-accent-text);
 	border: 0;
 	border-radius: var(--fc-radius);
 	padding: 0.6rem 1.4rem;

@@ -478,6 +478,6 @@ final class DoubleOptInTest extends FrontendTestCase {
 			$this->assertContains( $column, $columns );
 		}
 		$this->assertContains( 'unconfirmed', $keys );
-		$this->assertSame( 3, Migrator::TARGET_VERSION );
+		$this->assertGreaterThanOrEqual( 3, Migrator::TARGET_VERSION );
 	}
 }

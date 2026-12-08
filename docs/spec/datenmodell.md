@@ -1,6 +1,6 @@
 # Datenmodell v1 (P0-04, P0-18)
 
-Status: verbindlich für Schema-Version `3` (v1 + `fc_entries.consent_withdrawn_gmt` in v2 + Vorgangsnummer, Sprache und Double-Opt-in-Spalten in v3, siehe „Schema-Versionen“). Maßgeblich im Zweifel: `src/Database/Schema.php`. Alle Tabellen tragen das WordPress-Präfix (`$wpdb->prefix`), Engine InnoDB, Zeichensatz `$wpdb->get_charset_collate()`. Alle Zeitstempel sind `DATETIME` in **UTC** (`gmdate('Y-m-d H:i:s')`), Spaltennamen enden auf `_gmt`.
+Status: verbindlich für Schema-Version `4` (v1 + `fc_entries.consent_withdrawn_gmt` in v2 + Vorgangsnummer, Sprache und Double-Opt-in-Spalten in v3 + Indizes `created` und `user_id` in v4, siehe „Schema-Versionen“). Maßgeblich im Zweifel: `src/Database/Schema.php`. Alle Tabellen tragen das WordPress-Präfix (`$wpdb->prefix`), Engine InnoDB, Zeichensatz `$wpdb->get_charset_collate()`. Alle Zeitstempel sind `DATETIME` in **UTC** (`gmdate('Y-m-d H:i:s')`), Spaltennamen enden auf `_gmt`.
 
 Keine Fremdschlüssel-Constraints auf Datenbankebene (WordPress-`dbDelta` unterstützt sie nicht zuverlässig, MyISAM-Altinstallationen). Referenzielle Integrität wird in den Repositories durchgesetzt; jede Löschung läuft über den `EntryDeletionService` bzw. `FormRepository::delete()`.
 
@@ -68,7 +68,7 @@ Indizes: `UNIQUE form_version (form_id, version_no)`.
 | `confirmed_gmt` | DATETIME NULL | Schema v3: Zeitpunkt der Bestätigung (keine IP) |
 | `unconfirmed_until_gmt` | DATETIME NULL | Schema v3: bis dahin unbestätigte Einträge löscht die Bereinigung (`delete_after_days` des Formulars) |
 
-Indizes: `UNIQUE request_key`, `KEY form_status_created (form_id, status, created_gmt)`, `KEY status_created (status, created_gmt)`, `KEY expires (expires_gmt)`, `KEY trashed (trashed_gmt)`, `KEY consent_withdrawn (consent_withdrawn_gmt)` (v2, Listenfilter „Einwilligung widerrufen“), `KEY entry_number (entry_number)` (v3, Suche nach Vorgangsnummer), `KEY unconfirmed (confirmation_status, unconfirmed_until_gmt)` (v3, Bereinigung unbestätigter Double-Opt-in-Einträge).
+Indizes: `UNIQUE request_key`, `KEY form_status_created (form_id, status, created_gmt)`, `KEY status_created (status, created_gmt)`, `KEY expires (expires_gmt)`, `KEY trashed (trashed_gmt)`, `KEY consent_withdrawn (consent_withdrawn_gmt)` (v2, Listenfilter „Einwilligung widerrufen“), `KEY entry_number (entry_number)` (v3, Suche nach Vorgangsnummer), `KEY unconfirmed (confirmation_status, unconfirmed_until_gmt)` (v3, Bereinigung unbestätigter Double-Opt-in-Einträge), `KEY created (created_gmt, id)` (v4, Eintragsliste ohne Formularfilter nach Datum sortiert, ohne Filesort), `KEY user_id (user_id)` (v4, Datenschutz-Export/-Löschung nach Benutzer).
 
 Keine IP-Adresse, kein User-Agent.
 
@@ -155,8 +155,9 @@ Ursprünglich für Pro-Uploads reserviert. Form Captain Pro speichert seine Uplo
 | 1 | `install_v1()` | alle Tabellen per `dbDelta()` | alle Tabellen aus `Tables::ALL` vorhanden |
 | 2 | `migrate_v2()` | `fc_entries.consent_withdrawn_gmt DATETIME NULL` + `KEY consent_withdrawn` per `dbDelta()` (idempotent) | zusätzlich Spalte `consent_withdrawn_gmt` vorhanden |
 | 3 | `migrate_v3()` | `fc_entries.entry_number`, `locale`, `confirmation_status`, `confirmation_token`, `confirmed_gmt`, `unconfirmed_until_gmt` + `KEY entry_number`, `KEY unconfirmed` per `dbDelta()` (ein Schritt für SET-FC-29 und SET-FC-10/21, idempotent) | zusätzlich alle Spalten aus `Migrator::V3_COLUMNS` vorhanden |
+| 4 | `migrate_v4()` | nur Indizes: `fc_entries` `KEY created (created_gmt, id)` und `KEY user_id (user_id)` per `dbDelta()` (additiv, idempotent) | zusätzlich Indizes `created` und `user_id` vorhanden (`Migrator::V4_INDEXES`, Test `tests/integration/Entries/EntryIndexesTest.php`) |
 
-`Schema::definitions()` beschreibt immer den aktuellen Stand; eine Neuinstallation (Schritte 1–3) und ein Upgrade von v1 oder v2 ergeben dasselbe Schema (Test `tests/integration/Privacy/ConsentWithdrawalTest.php`). Downgrade-Schutz unverändert: `form_captain_db_version > TARGET_VERSION` → `schema_newer_than_plugin`, keine Änderung.
+`Schema::definitions()` beschreibt immer den aktuellen Stand; eine Neuinstallation (Schritte 1–4) und ein Upgrade von v1, v2 oder v3 ergeben dasselbe Schema (Test `tests/integration/Privacy/ConsentWithdrawalTest.php`). Downgrade-Schutz unverändert: `form_captain_db_version > TARGET_VERSION` → `schema_newer_than_plugin`, keine Änderung.
 
 ## Optionen (`wp_options`)
 

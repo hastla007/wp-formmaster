@@ -237,6 +237,56 @@ final class FormRepository {
 	}
 
 	/**
+	 * Entry counts of every form by entry status in one query (forms list, REV-FC-26).
+	 *
+	 * @return array<int,array<string,int>> form_id => status => count
+	 */
+	public function entry_status_counts(): array {
+		global $wpdb;
+		$entries = Tables::name( Tables::ENTRIES );
+		$rows    = $wpdb->get_results( "SELECT form_id, status, COUNT(*) c FROM {$entries} GROUP BY form_id, status", ARRAY_A );
+		$out     = array();
+		foreach ( $rows ?: array() as $r ) {
+			$out[ (int) $r['form_id'] ][ (string) $r['status'] ] = (int) $r['c'];
+		}
+		return $out;
+	}
+
+	/**
+	 * Number of forms per status in one query (views of the forms list).
+	 *
+	 * @return array<string,int> status => count, every status present
+	 */
+	public function status_counts(): array {
+		global $wpdb;
+		$rows = $wpdb->get_results( "SELECT status, COUNT(*) c FROM {$this->table()} GROUP BY status", ARRAY_A );
+		$out  = array_fill_keys( self::STATUSES, 0 );
+		foreach ( $rows ?: array() as $r ) {
+			$out[ (string) $r['status'] ] = (int) $r['c'];
+		}
+		return $out;
+	}
+
+	/**
+	 * Id, title and status of all forms without a limit and without the JSON columns, for
+	 * selection lists: active forms first, archived ones after them, each sorted by title.
+	 *
+	 * @return array<int,array{id:int,title:string,status:string}>
+	 */
+	public function titles(): array {
+		global $wpdb;
+		$rows = $wpdb->get_results( "SELECT id, title, status FROM {$this->table()} ORDER BY status = 'archived', title ASC, id ASC", ARRAY_A );
+		return array_map(
+			static fn( array $r ): array => array(
+				'id'     => (int) $r['id'],
+				'title'  => (string) $r['title'],
+				'status' => (string) $r['status'],
+			),
+			$rows ?: array()
+		);
+	}
+
+	/**
 	 * Settings of every form (any status), used for global-default hints and retention previews.
 	 *
 	 * @return array<int,array{title:string,status:string,settings:array<string,mixed>}> form_id => data

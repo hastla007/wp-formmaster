@@ -217,16 +217,23 @@ final class Renderer {
 		if ( $visible ) {
 			$out .= '<p class="fc-summary__title">' . esc_html( (string) ( $result['message'] ?? '' ) ) . '</p>';
 			if ( $errors ) {
-				$labels = array();
+				$labels  = array();
+				$targets = array();
 				foreach ( $fields as $f ) {
-					$labels[ (string) $f['id'] ] = (string) ( $f['label'] ?? '' );
+					$fid             = (string) $f['id'];
+					$labels[ $fid ]  = (string) ( $f['label'] ?? '' );
+					$targets[ $fid ] = self::uid( $prefix, $fid );
+					// Radio and checkbox groups have no element with the field id: link to the first option.
+					if ( in_array( $f['type'] ?? '', array( 'radio', 'checkbox' ), true ) && ! empty( $f['options'] ) ) {
+						$targets[ $fid ] .= '-0';
+					}
 				}
 				$out .= '<ul>';
 				foreach ( $errors as $id => $message ) {
 					if ( ! isset( $labels[ $id ] ) ) {
 						continue;
 					}
-					$out .= '<li><a href="#' . esc_attr( self::uid( $prefix, (string) $id ) ) . '">' . esc_html( $labels[ $id ] ) . ': ' . esc_html( (string) $message ) . '</a></li>';
+					$out .= '<li><a href="#' . esc_attr( $targets[ $id ] ) . '">' . esc_html( $labels[ $id ] ) . ': ' . esc_html( (string) $message ) . '</a></li>';
 				}
 				$out .= '</ul>';
 			}
@@ -323,7 +330,9 @@ final class Renderer {
 					}
 				}
 				$selected = array_map( 'strval', (array) $value );
-				$out      = '<fieldset' . self::attrs( $group ) . '><legend class="fc-label">' . $label . '</legend>' . $help . '<div class="fc-options">';
+				// A fieldset cannot carry aria-required (no group role for checkboxes): the legend says it (WCAG 3.3.2).
+				$legend = 'checkbox' === $type && $required ? $label . '<span class="fc-sr-only"> ' . esc_html__( '(required)', 'form-captain' ) . '</span>' : $label;
+				$out    = '<fieldset' . self::attrs( $group ) . '><legend class="fc-label">' . $legend . '</legend>' . $help . '<div class="fc-options">';
 				foreach ( array_values( $options ) as $i => $opt ) {
 					$oid   = $uid . '-' . $i;
 					$input = array(

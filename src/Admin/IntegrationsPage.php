@@ -364,7 +364,7 @@ final class IntegrationsPage {
 				echo '<br><span class="description">' . esc_html( self::event_label( $event ) ) . '</span>';
 			}
 			echo '</td><td>' . esc_html( (string) ( $job['entry_id'] ?? $job['payload']['entry_id'] ?? '–' ) ) . '</td>';
-			echo '<td>' . esc_html( $this->job_label_for( $job ) ) . '</td><td>' . esc_html( $job['attempts'] . ' / ' . $job['max_attempts'] ) . '</td><td>' . esc_html( (string) $job['updated_gmt'] ) . ' UTC';
+			echo '<td>' . esc_html( $this->job_label_for( $job ) ) . '</td><td>' . esc_html( $job['attempts'] . ' / ' . $job['max_attempts'] ) . '</td><td>' . esc_html( get_date_from_gmt( (string) $job['updated_gmt'], get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) );
 			if ( 'succeeded' === $job['status'] && ! empty( $job['result']['remote_id'] ) ) {
 				echo '<br>' . esc_html__( 'Remote ID:', 'form-captain' ) . ' <code>' . esc_html( (string) $job['result']['remote_id'] ) . '</code>';
 			}

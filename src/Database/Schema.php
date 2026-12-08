@@ -12,7 +12,7 @@ namespace FormCaptain\Database;
 final class Schema {
 
 	/**
-	 * Returns CREATE TABLE statements for dbDelta() for the current schema version (3).
+	 * Returns CREATE TABLE statements for dbDelta() for the current schema version (4).
 	 *
 	 * v2 adds fc_entries.consent_withdrawn_gmt (+ index). dbDelta() adds the column
 	 * to existing v1 tables, so install and upgrade produce the same schema.
@@ -20,6 +20,8 @@ final class Schema {
 	 * reference numbers, fc_entries.locale (language of the page with the form) and the
 	 * double opt-in columns confirmation_status, confirmation_token (SHA-256 of the link
 	 * token), confirmed_gmt and unconfirmed_until_gmt (+ index).
+	 * v4 (REV-FC-25) only adds indexes to fc_entries: created (created_gmt,id) for the entries list
+	 * sorted by date without a form filter, user_id for the privacy export/erasure by user.
 	 *
 	 * @return array<string,string> table => sql
 	 */
@@ -90,7 +92,9 @@ final class Schema {
   KEY trashed (trashed_gmt),
   KEY consent_withdrawn (consent_withdrawn_gmt),
   KEY entry_number (entry_number),
-  KEY unconfirmed (confirmation_status,unconfirmed_until_gmt)
+  KEY unconfirmed (confirmation_status,unconfirmed_until_gmt),
+  KEY created (created_gmt,id),
+  KEY user_id (user_id)
 ) ENGINE=InnoDB $c;",
 			Tables::ENTRY_VALUES  => "CREATE TABLE {$t(Tables::ENTRY_VALUES)} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,

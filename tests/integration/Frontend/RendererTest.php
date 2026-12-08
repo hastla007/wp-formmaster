@@ -151,6 +151,10 @@ final class RendererTest extends FrontendTestCase {
 		$inline = implode( "\n", array_filter( (array) wp_scripts()->get_data( Assets::HANDLE, 'before' ), 'is_string' ) );
 		$this->assertNotSame( '', trim( $inline ), 'inline frontend config is present' );
 		$this->assertStringNotContainsString( 'nonce', $inline );
+		// Only texts the frontend script uses (REV-FC-32).
+		$this->assertStringContainsString( '"fieldShown"', $inline );
+		$this->assertStringNotContainsString( '"required"', $inline );
+		$this->assertStringNotContainsString( '"invalidEmail"', $inline );
 	}
 
 	public function test_renderer_marks_assets_and_base_mode(): void {

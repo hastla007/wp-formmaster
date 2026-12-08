@@ -86,16 +86,14 @@ final class Assets {
 					array(
 						'restRoot' => esc_url_raw( rest_url( 'form-captain/v1/' ) ),
 						'i18n'     => array(
-							'sending'      => __( 'Sending…', 'form-captain' ),
-							'summary'      => __( 'Please check the following fields:', 'form-captain' ),
-							'network'      => __( 'The form could not be sent. Please check your connection and try again.', 'form-captain' ),
-							'preview'      => __( 'Preview: nothing was sent.', 'form-captain' ),
-							'required'     => __( 'This field is required.', 'form-captain' ),
-							'invalidEmail' => __( 'Please enter a valid email address.', 'form-captain' ),
+							'sending'     => __( 'Sending…', 'form-captain' ),
+							'summary'     => __( 'Please check the following fields:', 'form-captain' ),
+							'network'     => __( 'The form could not be sent. Please check your connection and try again.', 'form-captain' ),
+							'preview'     => __( 'Preview: nothing was sent.', 'form-captain' ),
 							/* translators: %s: field label */
-							'fieldShown'   => __( 'Additional field shown: %s', 'form-captain' ),
+							'fieldShown'  => __( 'Additional field shown: %s', 'form-captain' ),
 							/* translators: %s: field label */
-							'fieldHidden'  => __( 'Field hidden: %s', 'form-captain' ),
+							'fieldHidden' => __( 'Field hidden: %s', 'form-captain' ),
 						),
 					)
 				) . ';',

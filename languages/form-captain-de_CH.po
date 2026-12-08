@@ -7196,26 +7196,32 @@ msgstr ""
 msgid "Options"
 msgstr "Optionen"
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:316
 msgid "Label of option %d"
 msgstr "Bezeichnung von Option %d"
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:334
 msgid "Value of option %d"
 msgstr "Wert von Option %d"
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:345
 msgid "Move option %d up"
 msgstr "Option %d nach oben verschieben"
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:355
 msgid "Move option %d down"
 msgstr "Option %d nach unten verschieben"
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:366
 msgid "Remove option %d"
 msgstr "Option %d entfernen"
 
+#. translators: %d: number of the new option
 #: assets/src/editor.js:382
 msgid "Option %d"
 msgstr "Option %d"
@@ -7319,6 +7325,7 @@ msgid "This is not valid JSON yet; the last valid value is kept."
 msgstr ""
 "Das ist noch kein gültiges JSON; der letzte gültige Wert bleibt erhalten."
 
+#. translators: %s: field type, e.g. "Email"
 #: assets/src/editor.js:739
 msgid "%s – settings"
 msgstr "%s – Einstellungen"
@@ -7356,6 +7363,7 @@ msgstr ""
 msgid "Consent text"
 msgstr "Einwilligungstext"
 
+#. translators: %d: revision number of the consent text
 #: assets/src/editor.js:796
 msgid ""
 "Revision %d – changing the text creates a new revision, earlier entries keep "
@@ -7553,18 +7561,22 @@ msgstr "sensibel"
 msgid "Needs attention"
 msgstr "Prüfung erforderlich"
 
+#. translators: %s: field label
 #: assets/src/editor.js:1211
 msgid "Move “%s” up"
 msgstr "„%s“ nach oben verschieben"
 
+#. translators: %s: field label
 #: assets/src/editor.js:1214
 msgid "Move “%s” down"
 msgstr "„%s“ nach unten verschieben"
 
+#. translators: %s: field label
 #: assets/src/editor.js:1217
 msgid "Duplicate “%s”"
 msgstr "„%s“ duplizieren"
 
+#. translators: %s: field label
 #: assets/src/editor.js:1220
 msgid "Remove “%s”"
 msgstr "„%s“ entfernen"
@@ -7598,6 +7610,7 @@ msgstr "Die Anfrage ist fehlgeschlagen."
 msgid "Send test to me"
 msgstr "Test an mich senden"
 
+#. translators: %s: email address of the current user
 #: assets/src/editor.js:1327
 msgid ""
 "Sends this email with sample values to your own address (%s), never to the "
@@ -7657,6 +7670,7 @@ msgstr ""
 msgid "Send an email for every new entry"
 msgstr "Bei jedem neuen Eintrag eine E-Mail senden"
 
+#. translators: %s: administration email address of the site
 #: assets/src/editor.js:1458
 msgid "One address per line. {admin_email} stands for %s."
 msgstr "Eine Adresse pro Zeile. {admin_email} steht für %s."
@@ -7665,6 +7679,7 @@ msgstr "Eine Adresse pro Zeile. {admin_email} steht für %s."
 msgid "Reply-To field"
 msgstr "Antwort-an-Feld"
 
+#. translators: %s: comma-separated list of placeholders, e.g. "{form_title}, {entry_number}"
 #: assets/src/editor.js:1484
 msgid "Placeholders: %s"
 msgstr "Platzhalter: %s"
@@ -7696,6 +7711,7 @@ msgstr ""
 "Geht an das E-Mail-Feld, das mit „Die Bestätigungs-E-Mail an diese Adresse "
 "senden“ markiert ist."
 
+#. translators: %s: comma-separated list of placeholders, e.g. "{form_title}, {entry_number}"
 #: assets/src/editor.js:1547
 msgid ""
 "Placeholders: %s. Simple HTML is allowed: p, br, strong, em, b, i, ul, ol, "
@@ -7942,6 +7958,7 @@ msgstr "Einsendungen sind in der Vorschau deaktiviert."
 msgid "Form preview"
 msgstr "Formularvorschau"
 
+#. translators: %s: field label
 #: assets/src/editor.js:2233
 msgid "Remove the field “%s”? Existing entries keep their values."
 msgstr "Das Feld „%s“ entfernen? Vorhandene Einträge behalten ihre Werte."
@@ -7976,18 +7993,22 @@ msgstr "Status geändert."
 msgid "Published. Changes are now live."
 msgstr "Veröffentlicht. Die Änderungen sind jetzt live."
 
+#. translators: %s: field label
 #: assets/src/editor.js:2344
 msgid "Removed: %s"
 msgstr "Entfernt: %s"
 
+#. translators: %s: field label
 #: assets/src/editor.js:2347
 msgid "Now required: %s"
 msgstr "Jetzt Pflichtfeld: %s"
 
+#. translators: 1: field label, 2: comma-separated option values
 #: assets/src/editor.js:2350
 msgid "Options removed from %1$s: %2$s"
 msgstr "Aus %1$s entfernte Optionen: %2$s"
 
+#. translators: %s: field label
 #: assets/src/editor.js:2353
 msgid "Type changed: %s"
 msgstr "Typ geändert: %s"

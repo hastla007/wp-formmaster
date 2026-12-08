@@ -6465,26 +6465,32 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:316
 msgid "Label of option %d"
 msgstr ""
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:334
 msgid "Value of option %d"
 msgstr ""
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:345
 msgid "Move option %d up"
 msgstr ""
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:355
 msgid "Move option %d down"
 msgstr ""
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:366
 msgid "Remove option %d"
 msgstr ""
 
+#. translators: %d: number of the new option
 #: assets/src/editor.js:382
 msgid "Option %d"
 msgstr ""
@@ -6583,6 +6589,7 @@ msgstr ""
 msgid "This is not valid JSON yet; the last valid value is kept."
 msgstr ""
 
+#. translators: %s: field type, e.g. "Email"
 #: assets/src/editor.js:739
 msgid "%s – settings"
 msgstr ""
@@ -6617,6 +6624,7 @@ msgstr ""
 msgid "Consent text"
 msgstr ""
 
+#. translators: %d: revision number of the consent text
 #: assets/src/editor.js:796
 msgid ""
 "Revision %d – changing the text creates a new revision, earlier entries keep "
@@ -6797,18 +6805,22 @@ msgstr ""
 msgid "Needs attention"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:1211
 msgid "Move “%s” up"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:1214
 msgid "Move “%s” down"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:1217
 msgid "Duplicate “%s”"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:1220
 msgid "Remove “%s”"
 msgstr ""
@@ -6842,6 +6854,7 @@ msgstr ""
 msgid "Send test to me"
 msgstr ""
 
+#. translators: %s: email address of the current user
 #: assets/src/editor.js:1327
 msgid ""
 "Sends this email with sample values to your own address (%s), never to the "
@@ -6889,6 +6902,7 @@ msgstr ""
 msgid "Send an email for every new entry"
 msgstr ""
 
+#. translators: %s: administration email address of the site
 #: assets/src/editor.js:1458
 msgid "One address per line. {admin_email} stands for %s."
 msgstr ""
@@ -6897,6 +6911,7 @@ msgstr ""
 msgid "Reply-To field"
 msgstr ""
 
+#. translators: %s: comma-separated list of placeholders, e.g. "{form_title}, {entry_number}"
 #: assets/src/editor.js:1484
 msgid "Placeholders: %s"
 msgstr ""
@@ -6926,6 +6941,7 @@ msgid ""
 "Goes to the email field marked “Send the confirmation email to this address”."
 msgstr ""
 
+#. translators: %s: comma-separated list of placeholders, e.g. "{form_title}, {entry_number}"
 #: assets/src/editor.js:1547
 msgid ""
 "Placeholders: %s. Simple HTML is allowed: p, br, strong, em, b, i, ul, ol, "
@@ -7151,6 +7167,7 @@ msgstr ""
 msgid "Form preview"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:2233
 msgid "Remove the field “%s”? Existing entries keep their values."
 msgstr ""
@@ -7183,18 +7200,22 @@ msgstr ""
 msgid "Published. Changes are now live."
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:2344
 msgid "Removed: %s"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:2347
 msgid "Now required: %s"
 msgstr ""
 
+#. translators: 1: field label, 2: comma-separated option values
 #: assets/src/editor.js:2350
 msgid "Options removed from %1$s: %2$s"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:2353
 msgid "Type changed: %s"
 msgstr ""

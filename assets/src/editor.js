@@ -313,7 +313,7 @@
 					'div',
 					{ className: 'fc-option-row', key: i },
 					el( C.TextControl, {
-						label: sprintf( __( 'Label of option %d', 'form-captain' ), i + 1 ),
+						label: sprintf( /* translators: %d: position of the option in the list */ __( 'Label of option %d', 'form-captain' ), i + 1 ),
 						hideLabelFromVision: i > 0,
 						value: o.label,
 						onChange: function ( v ) {
@@ -331,7 +331,7 @@
 						},
 					} ),
 					el( C.TextControl, {
-						label: sprintf( __( 'Value of option %d', 'form-captain' ), i + 1 ),
+						label: sprintf( /* translators: %d: position of the option in the list */ __( 'Value of option %d', 'form-captain' ), i + 1 ),
 						hideLabelFromVision: i > 0,
 						value: o.value,
 						onChange: function ( v ) {
@@ -342,7 +342,7 @@
 					} ),
 					el( C.Button, {
 						icon: 'arrow-up-alt2',
-						label: sprintf( __( 'Move option %d up', 'form-captain' ), i + 1 ),
+						label: sprintf( /* translators: %d: position of the option in the list */ __( 'Move option %d up', 'form-captain' ), i + 1 ),
 						disabled: i === 0,
 						onClick: function () {
 							var next = clone( options );
@@ -352,7 +352,7 @@
 					} ),
 					el( C.Button, {
 						icon: 'arrow-down-alt2',
-						label: sprintf( __( 'Move option %d down', 'form-captain' ), i + 1 ),
+						label: sprintf( /* translators: %d: position of the option in the list */ __( 'Move option %d down', 'form-captain' ), i + 1 ),
 						disabled: i === options.length - 1,
 						onClick: function () {
 							var next = clone( options );
@@ -363,7 +363,7 @@
 					el( C.Button, {
 						icon: 'trash',
 						isDestructive: true,
-						label: sprintf( __( 'Remove option %d', 'form-captain' ), i + 1 ),
+						label: sprintf( /* translators: %d: position of the option in the list */ __( 'Remove option %d', 'form-captain' ), i + 1 ),
 						onClick: function () {
 							var next = clone( options );
 							next.splice( i, 1 );
@@ -379,7 +379,7 @@
 					onClick: function () {
 						var next = clone( options );
 						var n = next.length + 1;
-						next.push( { value: 'option_' + n, label: sprintf( __( 'Option %d', 'form-captain' ), n ) } );
+						next.push( { value: 'option_' + n, label: sprintf( /* translators: %d: number of the new option */ __( 'Option %d', 'form-captain' ), n ) } );
 						update( next );
 					},
 				},
@@ -736,7 +736,7 @@
 		var rules = f.validation || {};
 		var parts = [];
 
-		parts.push( el( 'h2', { key: 'h', className: 'fc-panel-title' }, sprintf( __( '%s – settings', 'form-captain' ), def.label || f.type ) ) );
+		parts.push( el( 'h2', { key: 'h', className: 'fc-panel-title' }, sprintf( /* translators: %s: field type, e.g. "Email" */ __( '%s – settings', 'form-captain' ), def.label || f.type ) ) );
 		if ( f.type !== 'html' ) {
 			parts.push(
 				el( C.TextControl, {
@@ -793,7 +793,7 @@
 				el( C.TextareaControl, {
 					key: 'consent',
 					label: __( 'Consent text', 'form-captain' ),
-					help: sprintf( __( 'Revision %d – changing the text creates a new revision, earlier entries keep their version.', 'form-captain' ), f.consent_revision || 1 ),
+					help: sprintf( /* translators: %d: revision number of the consent text */ __( 'Revision %d – changing the text creates a new revision, earlier entries keep their version.', 'form-captain' ), f.consent_revision || 1 ),
 					rows: 4,
 					value: f.consent_text || '',
 					onChange: function ( v ) {
@@ -1208,16 +1208,16 @@
 						el(
 							'span',
 							{ className: 'fc-field-tools' },
-							el( C.Button, { icon: 'arrow-up-alt2', label: sprintf( __( 'Move “%s” up', 'form-captain' ), fieldLabel( f ) ), disabled: i === 0, 'data-fc-focus': f.id + '-up', onClick: function () {
+							el( C.Button, { icon: 'arrow-up-alt2', label: sprintf( /* translators: %s: field label */ __( 'Move “%s” up', 'form-captain' ), fieldLabel( f ) ), disabled: i === 0, 'data-fc-focus': f.id + '-up', onClick: function () {
 								move( i, -1 );
 							} } ),
-							el( C.Button, { icon: 'arrow-down-alt2', label: sprintf( __( 'Move “%s” down', 'form-captain' ), fieldLabel( f ) ), disabled: i === fields.length - 1, 'data-fc-focus': f.id + '-down', onClick: function () {
+							el( C.Button, { icon: 'arrow-down-alt2', label: sprintf( /* translators: %s: field label */ __( 'Move “%s” down', 'form-captain' ), fieldLabel( f ) ), disabled: i === fields.length - 1, 'data-fc-focus': f.id + '-down', onClick: function () {
 								move( i, 1 );
 							} } ),
-							el( C.Button, { icon: 'admin-page', label: sprintf( __( 'Duplicate “%s”', 'form-captain' ), fieldLabel( f ) ), onClick: function () {
+							el( C.Button, { icon: 'admin-page', label: sprintf( /* translators: %s: field label */ __( 'Duplicate “%s”', 'form-captain' ), fieldLabel( f ) ), onClick: function () {
 								props.onDuplicate( i );
 							} } ),
-							el( C.Button, { icon: 'trash', isDestructive: true, label: sprintf( __( 'Remove “%s”', 'form-captain' ), fieldLabel( f ) ), onClick: function () {
+							el( C.Button, { icon: 'trash', isDestructive: true, label: sprintf( /* translators: %s: field label */ __( 'Remove “%s”', 'form-captain' ), fieldLabel( f ) ), onClick: function () {
 								props.onRemove( i );
 							} } )
 						)
@@ -1324,7 +1324,7 @@
 			'div',
 			{ className: 'fc-test-mail' },
 			el( C.Button, { variant: 'secondary', isBusy: busy[ 0 ], disabled: busy[ 0 ], onClick: send }, __( 'Send test to me', 'form-captain' ) ),
-			el( 'p', { className: 'description' }, sprintf( __( 'Sends this email with sample values to your own address (%s), never to the recipients. Unsaved changes are used.', 'form-captain' ), boot.userEmail || '' ) ),
+			el( 'p', { className: 'description' }, sprintf( /* translators: %s: email address of the current user */ __( 'Sends this email with sample values to your own address (%s), never to the recipients. Unsaved changes are used.', 'form-captain' ), boot.userEmail || '' ) ),
 			state[ 0 ] && el( 'p', { className: state[ 0 ].status === 'error' ? 'fc-field-error' : 'fc-notice-success', role: state[ 0 ].status === 'error' ? 'alert' : 'status' }, state[ 0 ].text )
 		);
 	}
@@ -1455,7 +1455,7 @@
 					null,
 					el( C.TextareaControl, {
 						label: __( 'Recipients', 'form-captain' ),
-						help: sprintf( __( 'One address per line. {admin_email} stands for %s.', 'form-captain' ), boot.adminEmail ),
+						help: sprintf( /* translators: %s: administration email address of the site */ __( 'One address per line. {admin_email} stands for %s.', 'form-captain' ), boot.adminEmail ),
 						rows: 3,
 						value: ( n.to || [] ).join( '\n' ),
 						onChange: function ( v ) {
@@ -1481,7 +1481,7 @@
 					el( SettingError, { errors: props.errors, path: 'notification.reply_to_field' } ),
 					el( C.TextControl, {
 						label: __( 'Subject', 'form-captain' ),
-						help: sprintf( __( 'Placeholders: %s', 'form-captain' ), placeholders ),
+						help: sprintf( /* translators: %s: comma-separated list of placeholders, e.g. "{form_title}, {entry_number}" */ __( 'Placeholders: %s', 'form-captain' ), placeholders ),
 						value: n.subject || '',
 						onChange: function ( v ) {
 							setN( { subject: v } );
@@ -1544,7 +1544,7 @@
 					el( SettingError, { errors: props.errors, path: 'confirmation_mail.subject' } ),
 					el( C.TextareaControl, {
 						label: __( 'Message', 'form-captain' ),
-						help: sprintf( __( 'Placeholders: %s. Simple HTML is allowed: p, br, strong, em, b, i, ul, ol, li, a, h3, h4, span; everything else is removed. Plain text stays plain text.', 'form-captain' ), placeholders.replace( '{admin_email}, ', '{site_title}, ' ) ),
+						help: sprintf( /* translators: %s: comma-separated list of placeholders, e.g. "{form_title}, {entry_number}" */ __( 'Placeholders: %s. Simple HTML is allowed: p, br, strong, em, b, i, ul, ol, li, a, h3, h4, span; everything else is removed. Plain text stays plain text.', 'form-captain' ), placeholders.replace( '{admin_email}, ', '{site_title}, ' ) ),
 						rows: 5,
 						value: cm.body || '',
 						onChange: function ( v ) {
@@ -2230,7 +2230,7 @@
 		};
 		var removeField = function ( i ) {
 			var gone = fields[ i ];
-			if ( ! window.confirm( sprintf( __( 'Remove the field “%s”? Existing entries keep their values.', 'form-captain' ), fieldLabel( gone ) ) ) ) {
+			if ( ! window.confirm( sprintf( /* translators: %s: field label */ __( 'Remove the field “%s”? Existing entries keep their values.', 'form-captain' ), fieldLabel( gone ) ) ) ) {
 				return;
 			}
 			var next = fields.filter( function ( f, j ) {
@@ -2341,16 +2341,16 @@
 		if ( form.published_version_id && pending.unpublished ) {
 			var items = [];
 			( pending.removed || [] ).forEach( function ( f ) {
-				items.push( sprintf( __( 'Removed: %s', 'form-captain' ), f.label ) );
+				items.push( sprintf( /* translators: %s: field label */ __( 'Removed: %s', 'form-captain' ), f.label ) );
 			} );
 			( pending.newly_required || [] ).forEach( function ( f ) {
-				items.push( sprintf( __( 'Now required: %s', 'form-captain' ), f.label ) );
+				items.push( sprintf( /* translators: %s: field label */ __( 'Now required: %s', 'form-captain' ), f.label ) );
 			} );
 			( pending.options_removed || [] ).forEach( function ( f ) {
-				items.push( sprintf( __( 'Options removed from %1$s: %2$s', 'form-captain' ), f.label, f.values.join( ', ' ) ) );
+				items.push( sprintf( /* translators: 1: field label, 2: comma-separated option values */ __( 'Options removed from %1$s: %2$s', 'form-captain' ), f.label, f.values.join( ', ' ) ) );
 			} );
 			( pending.type_changed || [] ).forEach( function ( f ) {
-				items.push( sprintf( __( 'Type changed: %s', 'form-captain' ), f.label ) );
+				items.push( sprintf( /* translators: %s: field label */ __( 'Type changed: %s', 'form-captain' ), f.label ) );
 			} );
 			pendingNotice = el(
 				C.Notice,

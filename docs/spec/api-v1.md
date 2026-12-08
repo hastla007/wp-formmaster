@@ -15,7 +15,9 @@ form_captain_contract_version(): string
 - **1.4.0** (23.11.2026, SET-FC-40): weitere Ereignisse für Formularaktionen – `events` in `form_captain_register_action_v1` nimmt neben `entry_created` auch `entry_status_changed`, `consent_withdrawn` und `entry_deleted` an (Abschnitt „Ereignisse für Formularaktionen“); der Callback bekommt zusätzlich `event` und `event_data`. Ein Add-on prüft auf `1.4.0` oder neuer; ältere Kerne verwerfen die neuen Ereignisnamen still (die Aktion hört dann nur auf `entry_created`) und übergeben weder `event` noch `event_data`. Außerdem `double_opt_in` (bool) in der Formularübersicht von `form_captain_get_form_v1` (wirksames Double-Opt-in, z. B. für die Warnung im Produkteditor von Form Captain Pro, SET-FC-P2-7a); ältere Kerne liefern den Schlüssel nicht.
 - **1.5.0** (24.11.2026, SET-FC-36, Entscheidung 23): Formularinhalte je Sprache – Filter `form_captain_translation_providers_v1` und Interface `FormCaptain\Integrations\TranslationProviderInterface` (Abschnitt „Mehrsprachigkeit“). Der Kern bringt Adapter für WPML und Polylang mit. Außerdem `locale` im Einwilligungsnachweis (`consent_json`) und die Spalte `meta:locale` im CSV-Export. Ein Add-on, das einen eigenen Anbieter anmeldet, prüft auf `1.5.0` oder neuer; ältere Kerne wenden den Filter nicht an.
 
-SemVer: Minor = additive Erweiterungen (neue optionale Payload-Schlüssel, neue Funktionen); Major = inkompatibel, neue Namensfamilie `_v2`, `_v1` bleibt mindestens 12 Monate parallel bestehen. Deprecations werden mit `_deprecated_hook()` angekündigt und im Changelog geführt.
+SemVer: Minor = additive Erweiterungen (neue optionale Payload-Schlüssel, neue Funktionen); Major = inkompatibel, neue Namensfamilie `_v2`, `_v1` bleibt mindestens 12 Monate parallel bestehen. Deprecations werden im Changelog geführt.
+
+**Abkündigungsfrist** (verbindlich, `docs/RELEASE.md` Abschnitt 1, Suite-Spezifikation 1.0.0 R-3.7): Eine abgekündigte Action oder ein abgekündigter Filter dieses Vertrags bleibt mindestens **zwei MINOR-Versionen** von `FORM_CAPTAIN_CONTRACT_VERSION` **und** mindestens **sechs Monate** erhalten – es gilt, was später endet – und feuert in dieser Zeit weiter über `do_action_deprecated()` bzw. `apply_filters_deprecated()`. Entfernt wird erst danach und nur mit einer MAJOR-Version.
 
 ## Lebenszyklus
 
@@ -38,7 +40,7 @@ Adapter registrieren sich ausschließlich in oder nach `form_captain_loaded_v1`.
 | `form_captain_entry_deleted_v1` | `int $entry_id`, `int $form_id`, `string $reason` (`manual`, `retention`, `erasure`, `anonymized`, `form_deleted`, `consent_withdrawn`, `import_reverted`) |
 | `form_captain_entries_imported_v1` | `string $import_id`, `int $form_id`, `int $count` – nach jedem Import-Schritt mit neu angelegten Entries (CSV-Eintragsimport, `docs/planung/import.md` 7); für importierte Entries gibt es kein `entry_created_v1` |
 | `form_captain_consent_withdrawn_v1` | `int $entry_id`, `int $form_id`, `string $source` (`admin`, `api`, `cli`, `privacy_request`, `system`), `array $event` (4. Argument, optional per `accepted_args`; s. u.) |
-| `form_captain_notification_failed_v1` | `int $entry_id`, `int $form_id`, `string $job_type`, `string $error_code` |
+| `form_captain_notification_failed_v1` | `int $entry_id`, `int $form_id`, `string $job_type`, `string $error_code` – nur wenn ein Job mit Typ `mail.*` (`mail.admin`, `mail.confirmation`, `mail.double_opt_in`) endgültig scheitert (Zustand `dead`, keine weiteren Versuche) und zu einem Eintrag gehört; nicht bei einzelnen Fehlversuchen mit Wiederholung, nicht für Connector-Jobs |
 
 `form_captain_entry_created_v1` wird **nicht** für Spam gefeuert.
 
@@ -125,7 +127,7 @@ Zusätzlich: `detail_code` (nur bei vertrauenswürdigen PHP-Aufrufen, z. B. gena
 
 ## Fehlercodes (stabil)
 
-`forbidden`, `invalid_nonce`, `invalid_token`, `form_not_found`, `form_not_accepting`, `validation_failed`, `rate_limited`, `spam_suspected`, `payload_too_large`, `too_many_fields`, `storage_failed`, `schema_invalid`, `schema_unsupported`, `revision_conflict`, `incompatible_contract`, `connector_disabled`, `connector_not_found`, `invalid_context`, `context_expired`, `context_replayed`, `job_not_found`, `entry_not_found`, `not_ready`, `context_purpose_unknown`, `invalid_scope`, `invalid_request`, `conflict`, `job_not_retryable`, `method_not_allowed`, `export_too_large`, `internal_error`.
+`forbidden`, `invalid_nonce`, `invalid_token`, `form_not_found`, `form_not_accepting`, `validation_failed`, `rate_limited`, `spam_suspected`, `payload_too_large`, `too_many_fields`, `storage_failed`, `schema_invalid`, `schema_unsupported`, `revision_conflict`, `incompatible_contract`, `connector_disabled`, `connector_not_found`, `invalid_context`, `context_expired`, `context_replayed`, `job_not_found`, `entry_not_found`, `not_ready`, `context_purpose_unknown`, `invalid_scope`, `invalid_request`, `conflict`, `job_not_retryable`, `method_not_allowed`, `export_too_large`, `internal_error`, `unsupported_media_type` (HTTP 415, Content-Type der Einsendung weder JSON noch Formular-/Multipart-Daten), `context_purpose_duplicate` (`WP_Error` von `form_captain_register_context_purpose_v1()`, wenn der Zweck schon registriert ist).
 
 ## Formularaktionen und Connectoren
 
@@ -276,7 +278,7 @@ Grundregel S2: Die Einstellung liefert den Wert, der Filter gewinnt, der Kern be
 | Filter | Argumente → Rückgabe |
 |---|---|
 | `form_captain_limits_v1` | `( array<string,int> $limits )` → Budgets (`docs/spec/budgets.md`) |
-| `form_captain_spam_limits_v1` | `( array{window_minutes:int,form_total:int,receipts_per_hour:int} $values )` → Werte |
+| `form_captain_spam_limits_v1` | `( array{window_minutes:int,form_total:int,receipts_per_hour:int,rate_limit:int,min_seconds:int} $values )` → Werte; fehlende oder nicht numerische Schlüssel behalten den Einstellungswert, danach Begrenzung auf die Bereiche aus `einstellungen.md` (`rate_limit` 1–100, `min_seconds` 0–60) |
 | `form_captain_pow_max_number_v1` | `( int $max_number )` → Schwierigkeit des Proof-of-Work (Standard 50 000) |
 | `form_captain_pow_nojs_rate_limit_v1` | (seit 1.3.0) `( int $limit, int $per_visitor_limit )` → Einsendungen je Formular, Besucher und Zeitfenster ohne JavaScript und ohne Proof-of-Work-Lösung (Modus „global“, Anbieter `pow`); Standard max(1, `spam.rate_limit` / 5), Werte unter 1 zählen als 1 (SET-FC-P4-08) |
 | `form_captain_retention_seconds_v1` | `( ?int $seconds, string $mode, string $created_gmt )` → Sekunden oder `null` (= keine automatische Löschung); höchstens ein Tag Minimum |
@@ -309,15 +311,16 @@ Für Uploads, Mehrschritt-Formulare und erweiterte Bedingungen/Routing (P7-07, P
 | `form_captain_form_attributes_v1` | Filter | `array()`, `array $form` → Attribute | Angenommen werden nur `data-fc-x-*`, zusätzliche Klassen und `enctype="multipart/form-data"`. Kern-Attribute sind nicht überschreibbar. |
 | `form_captain_field_attributes_v1` | Filter | `array()`, `array $field` → Attribute | Nur `data-fc-x-*` und zusätzliche Klassen (z. B. Schrittnummer, Bedingungsgruppe für eigenes JavaScript). |
 
-**Ereignis im Browser:** Nach erfolgreicher Einsendung über das Frontend-Skript löst das Formular-Element das DOM-Ereignis `fc:submitted` aus (`bubbles: true`, ohne Daten).
-
-**Gruppierte Bedingungen im Browser:** Trägt ein Feld das Attribut `data-fc-x-condition` mit JSON `{ "action": "show"|"hide", "match": "all"|"any", "rules": [ { "field", "operator", "value" } ] }`, wertet das Frontend-Skript des Kerns diese Gruppe statt `data-fc-condition` aus. Es gelten dieselben Operatoren und dieselbe Regel für ausgeblendete Bezugsfelder. Maßgeblich bleibt die Serverprüfung der Erweiterung über `form_captain_condition_evaluators_v1`.
 | `form_captain_notification_recipients_v1` | Filter | `string\|array $to`, `array $form`, `int $entry_id`, `array $values` → Empfängerliste | Routing. Das Ergebnis durchläuft dieselbe Prüfung wie konfigurierte Adressen (Header-Injection, `is_email`). |
 | `form_captain_confirmation_v1` | Filter | `array $confirmation` (Form wie `settings.confirmation`), `array $form`, `int $entry_id`, `array $values` (geprüfte Werte, Feld-ID → Wert; bei Doppelversand die gespeicherten) → Bestätigung | Bedingte Bestätigung. Eine Seite muss veröffentlicht und intern sein, sonst bleibt es bei der Meldung. |
 | `form_captain_display_value_v1` | Filter | `string $display`, `array $field`, `string\|array $value` → Klartext | Nur Erweiterungs-Feldtypen. Gilt für Admin-Detail, CSV und Mail. HTML wird entfernt, die Aufrufer escapen. |
 | `form_captain_mail_attachments_v1` | Filter | `string[] $files`, `array $context` (`kind` = `admin`/`confirmation`/`double_opt_in`, `entry`, `form`, `values`) → Dateipfade | Anhänge je Mail (z. B. PDF der Einsendung aus einem Add-on). Bei jedem Zustellversuch neu ermittelt; nur lesbare Dateien unter `wp-content` oder dem Temp-Verzeichnis, höchstens 10, doppelte entfernt. |
 | `form_captain_settings_fields_v1` | Filter | Liste von Feldern oder Zuordnung Reiter → Felder | Echte Einstellungsfelder von Add-ons; zwei Formen (Rückrufe `get`/`set` oder `storage`/`sanitize`), siehe `docs/spec/einstellungen.md` (Pro-Hinweiszeilen und Felder von Erweiterungen). |
 | `form_captain_settings_covered_hints_v1` | Filter | `string[] $hint_ids` (Standard leer) → IDs von Hinweiszeilen | (seit 1.3.0, SET-FC-P6-01) Ein aktives Add-on meldet Hinweiszeilen der Einstellungsseite ab, deren Funktion es anbietet, ohne ein globales Feld mit derselben `id` anzumelden (z. B. `recipient_rules`, Routing je Formular). Nur IDs aus `SettingsSchema::pro_hints()` zählen, alles andere wird ignoriert; ein Nicht-Array zählt als leer. |
+
+**Ereignis im Browser:** Nach erfolgreicher Einsendung über das Frontend-Skript löst das Formular-Element das DOM-Ereignis `fc:submitted` aus (`bubbles: true`, ohne Daten).
+
+**Gruppierte Bedingungen im Browser:** Trägt ein Feld das Attribut `data-fc-x-condition` mit JSON `{ "action": "show"|"hide", "match": "all"|"any", "rules": [ { "field", "operator", "value" } ] }`, wertet das Frontend-Skript des Kerns diese Gruppe statt `data-fc-condition` aus. Es gelten dieselben Operatoren und dieselbe Regel für ausgeblendete Bezugsfelder. Maßgeblich bleibt die Serverprüfung der Erweiterung über `form_captain_condition_evaluators_v1`.
 
 **Einstellungen im Formular-Editor:** Filter `form_captain_editor_extensions_v1` (`array $panels` → Panels).
 

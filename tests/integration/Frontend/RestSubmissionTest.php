@@ -166,6 +166,33 @@ final class RestSubmissionTest extends FrontendTestCase {
 		$this->assertStringContainsString( 'href="#fc1-f_mail01"', $html );
 	}
 
+	public function test_nojs_error_summary_links_radio_and_checkbox_to_their_first_option(): void {
+		$options = array( array( 'value' => 'a', 'label' => 'A' ), array( 'value' => 'b', 'label' => 'B' ) );
+		$form    = $this->create_published_form(
+			array(
+				array( 'id' => 'f_name01', 'type' => 'text', 'key' => 'name', 'label' => 'Name', 'required' => true ),
+				array( 'id' => 'f_topic1', 'type' => 'radio', 'key' => 'topic', 'label' => 'Thema', 'required' => true, 'options' => $options ),
+				array( 'id' => 'f_days01', 'type' => 'checkbox', 'key' => 'days', 'label' => 'Tage', 'required' => true, 'options' => $options ),
+			)
+		);
+		$post    = array(
+			'_fc_form'  => $form['public_id'],
+			'_fc_token' => $this->token( $form ),
+			'fc'        => array( 'f_name01' => 'Erika' ),
+		);
+		$target  = $this->plugin()->get( AdminPostController::class )->process( $post, array() );
+		parse_str( (string) wp_parse_url( strtok( $target['location'], '#' ), PHP_URL_QUERY ), $query );
+		$_GET = $query;
+		$html = $this->plugin()->get( Renderer::class )->render( $this->plugin()->get( FormRepository::class )->find( (int) $form['id'] ) );
+		// REV-FC-21: without JavaScript the summary links must point to an element that exists.
+		foreach ( array( 'fc1-f_topic1-0', 'fc1-f_days01-0' ) as $id ) {
+			$this->assertStringContainsString( 'href="#' . $id . '"', $html );
+			$this->assertStringContainsString( 'id="' . $id . '"', $html );
+		}
+		$this->assertStringNotContainsString( 'href="#fc1-f_topic1"', $html );
+		$this->assertStringNotContainsString( 'href="#fc1-f_days01"', $html );
+	}
+
 	public function test_nojs_expired_token_rerenders_with_values(): void {
 		$form   = $this->create_published_form();
 		$post   = array(

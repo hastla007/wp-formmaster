@@ -1812,6 +1812,18 @@ msgstr ""
 "Einige Einstellungen wurden nicht gespeichert. Bitte prüfen Sie die "
 "markierten Felder."
 
+#. translators: %s: contrast ratio, e.g. "3.9"
+#: src/Admin/SettingsPage.php:159
+#, php-format
+msgid ""
+"Button text on this accent color only reaches a contrast of %s:1, even with "
+"the automatically chosen text color. At least 4.5:1 is recommended; choose a "
+"darker or lighter color."
+msgstr ""
+"Die Schrift auf Schaltflächen erreicht mit dieser Akzentfarbe nur einen "
+"Kontrast von %s:1, auch mit der automatisch gewählten Schriftfarbe. "
+"Empfohlen sind mindestens 4,5:1; wählen Sie eine dunklere oder hellere Farbe."
+
 #: src/Admin/SettingsPage.php:163
 msgid "Unknown country profile."
 msgstr "Unbekanntes Länderprofil."
@@ -6303,8 +6315,13 @@ msgid "Accent color"
 msgstr "Akzentfarbe"
 
 #: src/Settings/SettingsSchema.php:137
-msgid "Used for buttons and focus outlines with base styles only."
-msgstr "Wird nur bei Basisstilen für Schaltflächen und Fokusrahmen verwendet."
+msgid ""
+"Used for buttons with base styles only. The button text is white or dark, "
+"whichever is easier to read; focus outlines use the text color."
+msgstr ""
+"Wird nur bei Basisstilen für Schaltflächen verwendet. Die Schrift auf "
+"Schaltflächen ist weiß oder dunkel, je nachdem, was besser lesbar ist; "
+"Fokusrahmen verwenden die Textfarbe."
 
 #: src/Settings/SettingsSchema.php:143
 msgid "Corner radius (pixels)"

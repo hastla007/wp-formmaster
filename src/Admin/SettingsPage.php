@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace FormCaptain\Admin;
 
+use FormCaptain\Frontend\Contrast;
 use FormCaptain\Install\Capabilities;
 use FormCaptain\Mail\MailBuilder;
 use FormCaptain\Mail\MailJobHandler;
@@ -125,6 +126,9 @@ final class SettingsPage {
 		if ( in_array( $tab, array( 'email', 'appearance' ), true ) && $changed ) {
 			$messages[] = $this->own_values_hint( $tab );
 		}
+		if ( 'appearance' === $tab && in_array( 'accent_color', $changed, true ) ) {
+			$messages[] = self::accent_contrast_warning( (string) $values['accent_color'] );
+		}
 		if ( $errors ) {
 			array_unshift( $messages, __( 'Some settings were not saved. Please check the highlighted fields.', 'form-captain' ) );
 		}
@@ -139,6 +143,22 @@ final class SettingsPage {
 			$notice['proposed'] = array( 'privacy.retention' => $proposed );
 		}
 		return $notice;
+	}
+
+	/**
+	 * Warning when even the better of white or dark button text stays below 4.5:1 on the accent
+	 * color (REV-FC-22); empty when the contrast is sufficient.
+	 */
+	public static function accent_contrast_warning( string $accent ): string {
+		$accent = (string) sanitize_hex_color( $accent );
+		if ( '' === $accent || Contrast::best_ratio( $accent ) >= Contrast::MINIMUM ) {
+			return '';
+		}
+		return sprintf(
+			/* translators: %s: contrast ratio, e.g. "3.9" */
+			__( 'Button text on this accent color only reaches a contrast of %s:1, even with the automatically chosen text color. At least 4.5:1 is recommended; choose a darker or lighter color.', 'form-captain' ),
+			number_format_i18n( floor( Contrast::best_ratio( $accent ) * 10 ) / 10, 1 )
+		);
 	}
 
 	/**
@@ -926,7 +946,7 @@ final class SettingsPage {
 	private function render_tab_extras( string $tab, array $values ): void {
 		if ( 'appearance' === $tab ) {
 			echo '<h2>' . esc_html__( 'Preview', 'form-captain' ) . '</h2>';
-			echo '<div class="fc-appearance-preview fc-mode-' . esc_attr( (string) $values['mode'] ) . '" style="--fc-accent:' . esc_attr( (string) $values['accent_color'] ) . '" aria-hidden="true">';
+			echo '<div class="fc-appearance-preview fc-mode-' . esc_attr( (string) $values['mode'] ) . '" style="--fc-accent:' . esc_attr( (string) $values['accent_color'] ) . ';--fc-accent-text:' . esc_attr( Contrast::text_color( (string) $values['accent_color'] ) ) . '" aria-hidden="true">';
 			echo '<span class="fc-preview-label">' . esc_html__( 'Email', 'form-captain' ) . '</span><span class="fc-preview-input"></span><span class="fc-preview-button">' . esc_html__( 'Send', 'form-captain' ) . '</span>';
 			echo '</div><p class="description">' . esc_html__( 'Schematic preview. The real look depends on your theme.', 'form-captain' ) . '</p>';
 		}

@@ -45,7 +45,7 @@ Empfehlungen:
 - Seiten-URLs mit dem Parameter `fc_r` vom Cache ausnehmen.
 - JavaScript-Optimierung (Zusammenfassen, Verzögern) ist möglich; das Skript `form-captain-frontend` hat keine Abhängigkeiten.
 
-CSS und JavaScript werden nur auf Seiten geladen, die ein Formular enthalten. Unter *Einstellungen → Darstellung* übernimmt „Theme erben“ Schrift und Farben des Themes; „Basis“ ergänzt eine schlichte Grundgestaltung mit Akzentfarbe.
+CSS und JavaScript werden nur auf Seiten geladen, die ein Formular enthalten. Unter *Einstellungen → Darstellung* übernimmt „Theme erben“ Schrift und Farben des Themes; „Basis“ ergänzt eine schlichte Grundgestaltung mit Akzentfarbe. Die Schrift auf dem Absende-Button wird je nach Helligkeit der Akzentfarbe weiß oder dunkel gesetzt, der Fokusrahmen verwendet die Textfarbe; erreicht die Akzentfarbe auch so keinen Kontrast von 4,5:1, weist die Einstellungsseite beim Speichern darauf hin.
 
 ## Spamschutz
 

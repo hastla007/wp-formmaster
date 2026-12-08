@@ -134,7 +134,7 @@ final class SettingsSchema {
 			'appearance.accent_color'           => array(
 				'type'  => 'hex',
 				'label' => __( 'Accent color', 'form-captain' ),
-				'help'  => __( 'Used for buttons and focus outlines with base styles only.', 'form-captain' ),
+				'help'  => __( 'Used for buttons with base styles only. The button text is white or dark, whichever is easier to read; focus outlines use the text color.', 'form-captain' ),
 			),
 			'appearance.radius'                 => array(
 				'type'  => 'int',

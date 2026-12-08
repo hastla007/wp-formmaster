@@ -17,7 +17,7 @@ Zustände: **Aktiv**, **Deaktiviert**, **Erkannt**, **Inkompatibel** (Vertragsve
 
 ## Jobs, Fehler und Wiederholung
 
-Übergaben laufen im Hintergrund nach dem Speichern der Einsendung. Fällt das Zielsystem aus, bleibt der Eintrag unverändert gespeichert und die Admin-Mail geht trotzdem raus.
+Übergaben laufen im Hintergrund nach dem Speichern der Einsendung. Je nach Connector-Aktion entstehen auch später Jobs, wenn sich am Eintrag etwas ändert (seit Vertrag 1.4.0): bei einem **Statuswechsel** (mit den zugeordneten Feldern), beim **Widerruf der Einwilligung** und beim **endgültigen Löschen** (diese beiden nur mit IDs, nie mit Feldwerten). Welche Ereignisse eine Aktion abonniert, legt der Connector fest. Für Spam, noch unbestätigte Double-Opt-in-Einträge und importierte Einträge entstehen keine solchen Jobs, ebenso wenig beim Löschen eines ganzen Formulars. Nach einem Widerruf entsteht außer dem Widerrufs-Job selbst kein weiterer Job für den Eintrag. Fällt das Zielsystem aus, bleibt der Eintrag unverändert gespeichert und die Admin-Mail geht trotzdem raus.
 
 | Status | Bedeutung |
 |---|---|
@@ -47,6 +47,6 @@ Wird ein Eintrag gelöscht oder anonymisiert, werden offene Übergaben abgebroch
 
 ## Pro
 
-Registry, Opt-in und einfache Connector-Aktionen sind Teil des kostenlosen Kerns. Ein Lizenzstatus erscheint nur, wenn Form Captain Pro installiert ist.
+Registry, Opt-in und einfache Connector-Aktionen sind Teil des kostenlosen Kerns. Ist Form Captain Pro aktiv, steht oben auf der Seite nur „Form Captain Pro ist aktiv“. Einen Lizenzstatus zeigt der Kern nie; den findest du in Form Captain Pro selbst.
 
 Für Entwickler: [`docs/CONNECTORS.md`](../CONNECTORS.md).

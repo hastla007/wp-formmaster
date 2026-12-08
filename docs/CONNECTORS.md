@@ -61,7 +61,7 @@ form_captain_register_action_v1( 'my.create_lead', [
 
 Fehlercodes der Registrierung (`WP_Error`): `not_ready` (vor `form_captain_loaded_v1`), `invalid_request` (Key-Format, Duplikat, fehlendes `label`/`contract`, ungültige Setting-/Mapping-Keys), `incompatible_contract`.
 
-Setting-Typen: `text`, `textarea`, `email`, `url`, `number`, `select` (`options`), `checkbox`. Nicht deklarierte Settings werden verworfen.
+Setting-Typen: `text`, `textarea`, `email`, `url`, `number`, `select` (`options`: Liste von Werten oder Zuordnung Wert => Beschriftung; gespeichert und geprüft wird der Wert), `checkbox`. Nicht deklarierte Settings werden verworfen.
 
 Der Administrator aktiviert die Aktion je Formular im Editor (`settings.actions[]` mit `instance_id`, `action_key`, `enabled`, `settings`, `mapping`), Rechte `manage_forms` + `manage_integrations`.
 

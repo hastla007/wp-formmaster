@@ -40,7 +40,7 @@ Gespeichert als eine Option `form_captain_settings` (Array, autoload). Jede Opti
 | Spamschutz | `spam.rate_limit` | int 1–100 | 5 | je Zeitfenster / Formular / IP-Hash; Filter `form_captain_spam_limits_v1` (Schlüssel `rate_limit`) gewinnt |
 | Spamschutz | `spam.blocklist` | text ≤ 10 000 | leer | ein Begriff/Domain je Zeile |
 | Spamschutz | `spam.captcha_provider` | enum `none`/`pow`/Erweiterung | `none` | `pow` = eingebauter Proof of Work (docs/spam-proof-of-work.md); externe Anbieter via Erweiterung mit Bestätigung |
-| Spamschutz | `spam.client_ip_source` | enum `remote_addr`/`cf_connecting_ip`/`x_forwarded_for`/`x_real_ip` | `remote_addr` | SET-FC-16; Kopfzeile nur hinter dem Dienst wählen (Warnhinweis); ungültige/fehlende Kopfzeile → `REMOTE_ADDR`; Filter `form_captain_client_ip` gewinnt |
+| Spamschutz | `spam.client_ip_source` | enum `remote_addr`/`cf_connecting_ip`/`x_forwarded_for`/`x_real_ip` | `remote_addr` | SET-FC-16; Kopfzeile nur hinter dem Dienst wählen (Warnhinweis); bei `x_forwarded_for` die rechteste, vom eigenen Proxy angefügte Adresse (REV-FC-04; bei mehreren eigenen Proxys Filter `form_captain_trusted_proxy_hops_v1`, 1–10, Standard 1, zählt von rechts); ungültige/fehlende/zu kurze Kopfzeile → `REMOTE_ADDR`; Filter `form_captain_client_ip` gewinnt |
 | Spamschutz | `spam.global_per_ip` | int 1–1000 | 20 | SET-FC-34; Einsendungen je IP-Hash über alle Formulare im Zeitfenster |
 | Spamschutz | `spam.token_minutes` | int 5–1440 | 120 | SET-FC-34; Gültigkeit des Formular-Tokens |
 | Spamschutz | `spam.window_minutes` | int 1–1440 | 10 | Zeitfenster aller Sendegrenzen; Filter `form_captain_spam_limits_v1` gewinnt |

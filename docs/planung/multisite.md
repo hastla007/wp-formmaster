@@ -32,7 +32,9 @@
 | Netzwerkdeaktivierung | Cron-Hooks je Site entfernen (batchweise), Daten bleiben |
 | Deinstallation (Netzwerk) | je Site Regel aus `uninstall.php`: Löschung nur, wenn **diese Site** die bestätigte Löschoption gesetzt hat; Batch über alle Sites per Queue/WP-CLI |
 
-Netzwerk-Admin-Seite *Netzwerkverwaltung → Form Captain*: Liste der Sites mit Schemaversion, Migrationszustand, Queue-Rückstand (aggregiert), Pro-Status; **keine** Formular- oder Entry-Inhalte.
+Netzwerk-Admin-Seite *Netzwerkverwaltung → Form Captain*: Liste der Sites mit Schemaversion, Migrationszustand, Queue-Rückstand (offen / fehlgeschlagen / pausiert / endgültig fehlgeschlagen) und ältestem fälligen Job; **keine** Formular- oder Entry-Inhalte.
+
+Eine Spalte „Pro-Status“ (ob Form Captain Pro auf der Site aktiv ist) war ursprünglich vorgesehen, ist aber nicht umgesetzt und gehört nicht zum Lieferumfang (REV-FC-17). Mögliche spätere Erweiterung: der Kern zeigt je Site einen Wert an, den ein Add-on über einen Vertragsfilter meldet, ohne dass der Kern Lizenzen oder Rechteschlüssel kennt (S1). Bis dahin zeigt Form Captain Pro seinen Zustand je Site selbst an.
 
 **Umsetzung (SET-FC-44):**
 

@@ -5,7 +5,7 @@ Nur das in diesem Dokument Aufgeführte ist öffentliche API. Klassen unter `For
 ## Version
 
 ```php
-FORM_CAPTAIN_CONTRACT_VERSION // '1.5.0' (seit 24.11.2026; 1.0.0 → 1.1.0 → 1.2.0 → 1.3.0 → 1.4.0 → 1.5.0 jeweils additiv)
+FORM_CAPTAIN_CONTRACT_VERSION // '1.6.0' (seit 08.12.2026; 1.0.0 → 1.1.0 → 1.2.0 → 1.3.0 → 1.4.0 → 1.5.0 → 1.6.0 jeweils additiv)
 form_captain_contract_version(): string
 ```
 
@@ -14,6 +14,7 @@ form_captain_contract_version(): string
 - **1.3.0** (23.11.2026, Abschluss der Prüfphase): `form_captain_settings_covered_hints_v1` (Add-on meldet Hinweiszeilen ohne eigenes Einstellungsfeld ab, SET-FC-P6-01), mehrere Dateien je Upload-Feld (Kontext `files` in `form_captain_validate_field_v1`, `multiple_files` in `form_captain_render_field_v1`, SET-FC-39) und `form_captain_pow_nojs_rate_limit_v1` (SET-FC-P4-08). Ein Add-on prüft auf `1.3.0` oder neuer; ältere Kerne geben nur eine Datei (`file`) und kennen den Filter nicht.
 - **1.4.0** (23.11.2026, SET-FC-40): weitere Ereignisse für Formularaktionen – `events` in `form_captain_register_action_v1` nimmt neben `entry_created` auch `entry_status_changed`, `consent_withdrawn` und `entry_deleted` an (Abschnitt „Ereignisse für Formularaktionen“); der Callback bekommt zusätzlich `event` und `event_data`. Ein Add-on prüft auf `1.4.0` oder neuer; ältere Kerne verwerfen die neuen Ereignisnamen still (die Aktion hört dann nur auf `entry_created`) und übergeben weder `event` noch `event_data`. Außerdem `double_opt_in` (bool) in der Formularübersicht von `form_captain_get_form_v1` (wirksames Double-Opt-in, z. B. für die Warnung im Produkteditor von Form Captain Pro, SET-FC-P2-7a); ältere Kerne liefern den Schlüssel nicht.
 - **1.5.0** (24.11.2026, SET-FC-36, Entscheidung 23): Formularinhalte je Sprache – Filter `form_captain_translation_providers_v1` und Interface `FormCaptain\Integrations\TranslationProviderInterface` (Abschnitt „Mehrsprachigkeit“). Der Kern bringt Adapter für WPML und Polylang mit. Außerdem `locale` im Einwilligungsnachweis (`consent_json`) und die Spalte `meta:locale` im CSV-Export. Ein Add-on, das einen eigenen Anbieter anmeldet, prüft auf `1.5.0` oder neuer; ältere Kerne wenden den Filter nicht an.
+- **1.6.0** (08.12.2026, REV-FC-01): Aktion `form_captain_entry_stored_v1` – nach dem Commit jeder gespeicherten öffentlichen Einsendung genau einmal, auch für Spam und für Einträge, die auf die Double-Opt-in-Bestätigung warten. Ein Add-on, das Daten der Anfrage (z. B. Uploads) daran verknüpft, prüft auf `1.6.0` oder neuer; ältere Kerne feuern die Aktion nicht (dann weiter `entry_created_v1`/`entry_pending_v1`, Spam bleibt unverknüpft).
 
 SemVer: Minor = additive Erweiterungen (neue optionale Payload-Schlüssel, neue Funktionen); Major = inkompatibel, neue Namensfamilie `_v2`, `_v1` bleibt mindestens 12 Monate parallel bestehen. Deprecations werden mit `_deprecated_hook()` angekündigt und im Changelog geführt.
 
@@ -34,6 +35,7 @@ Adapter registrieren sich ausschließlich in oder nach `form_captain_loaded_v1`.
 | `form_captain_form_updated_v1` | `array $form`, `string $change` (`saved`, `published`, `paused`, `unpublished`, `archived`) |
 | `form_captain_entry_created_v1` | `array $event` (Entry-Event, s. u.) |
 | `form_captain_entry_pending_v1` | `int $entry_id`, `int $form_id` – nach dem Commit einer öffentlichen Einsendung, die auf die Double-Opt-in-Bestätigung wartet (SET-FC-P4-04). Keine Werte; `entry_created_v1` folgt erst in der Bestätigungsanfrage. Für Erweiterungen, die Daten dieser Anfrage (z. B. hochgeladene Dateien) dem Eintrag zuordnen müssen |
+| `form_captain_entry_stored_v1` | `int $entry_id`, `int $form_id`, `string $status` (`new` oder `spam`) – seit 1.6.0 nach dem Commit **jeder** gespeicherten öffentlichen Einsendung genau einmal: neu, wartend auf Double-Opt-in (Status `new`, vor `entry_pending_v1`) und als Spam eingestuft (REV-FC-01). Feuert vor `entry_created_v1`/`entry_pending_v1`; nie für Importe, Duplikate oder vertrauenswürdige Aufrufe über `form_captain_submit_v1`. Keine Werte. Für Erweiterungen, die Daten der Anfrage (z. B. hochgeladene Dateien) dem Eintrag zuordnen; bestehende Ereignisse unverändert |
 | `form_captain_entry_status_changed_v1` | `int $entry_id`, `string $old`, `string $new`, `int $form_id` |
 | `form_captain_entry_deleted_v1` | `int $entry_id`, `int $form_id`, `string $reason` (`manual`, `retention`, `erasure`, `anonymized`, `form_deleted`, `consent_withdrawn`, `import_reverted`) |
 | `form_captain_entries_imported_v1` | `string $import_id`, `int $form_id`, `int $count` – nach jedem Import-Schritt mit neu angelegten Entries (CSV-Eintragsimport, `docs/planung/import.md` 7); für importierte Entries gibt es kein `entry_created_v1` |

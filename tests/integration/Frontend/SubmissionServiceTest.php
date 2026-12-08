@@ -226,6 +226,83 @@ final class SubmissionServiceTest extends FrontendTestCase {
 		$this->assertSame( 0, $this->count_rows( 'fc_jobs', 'form_id = ' . (int) $form['id'] ) );
 	}
 
+	/**
+	 * Records form_captain_entry_stored_v1 calls.
+	 *
+	 * @param array<int,array{0:int,1:int,2:string}> $stored Collected calls.
+	 */
+	private function record_stored( array &$stored ): void {
+		add_action(
+			'form_captain_entry_stored_v1',
+			static function ( int $entry_id, int $form_id, string $status ) use ( &$stored ): void {
+				$stored[] = array( $entry_id, $form_id, $status );
+			},
+			10,
+			3
+		);
+	}
+
+	public function test_spam_entry_fires_entry_stored_but_no_public_event(): void {
+		$form   = $this->create_published_form();
+		$stored = array();
+		$this->record_stored( $stored );
+		$other = 0;
+		$count = static function () use ( &$other ): void {
+			++$other;
+		};
+		add_action( 'form_captain_entry_created_v1', $count );
+		add_action( 'form_captain_entry_pending_v1', $count );
+
+		$this->set_spam_setting( 'blocklist', '@spam.test' );
+		$token = $this->token( $form );
+		$res   = $this->service()->submit( $form, $this->payload( $form, array( 'f_name01' => 'Max', 'f_mail01' => 'x@mail.spam.test' ), $token ) );
+		$this->assertTrue( $res['success'] );
+		$id = (int) $res['entry_id'];
+		$this->assertSame( 'blocklist', $this->plugin()->get( EntryRepository::class )->find( $id )['spam_reason'] );
+		$this->assertSame( array( array( $id, (int) $form['id'], 'spam' ) ), $stored, 'REV-FC-01: extensions can link request data (uploads) to a spam entry' );
+		$this->assertSame( 0, $other, 'existing events unchanged: none for spam' );
+
+		$again = $this->service()->submit( $form, $this->payload( $form, array( 'f_name01' => 'Max', 'f_mail01' => 'x@mail.spam.test' ), $token ) );
+		$this->assertSame( 'duplicate_request', $again['code'] );
+		$this->assertCount( 1, $stored, 'a duplicate request does not fire again' );
+	}
+
+	public function test_new_entry_fires_entry_stored_once_before_entry_created(): void {
+		$form   = $this->create_published_form();
+		$stored = array();
+		$order  = array();
+		$this->record_stored( $stored );
+		add_action(
+			'form_captain_entry_stored_v1',
+			static function () use ( &$order ): void {
+				$order[] = 'stored';
+			}
+		);
+		add_action(
+			'form_captain_entry_created_v1',
+			static function () use ( &$order ): void {
+				$order[] = 'created';
+			}
+		);
+		$token = $this->token( $form );
+		$res   = $this->service()->submit( $form, $this->payload( $form, $this->valid_fields(), $token ) );
+		$this->assertSame( 'created', $res['code'] );
+		$this->assertSame( array( array( (int) $res['entry_id'], (int) $form['id'], 'new' ) ), $stored );
+		$this->assertSame( array( 'stored', 'created' ), $order );
+
+		$this->service()->submit( $form, $this->payload( $form, $this->valid_fields(), $token ) );
+		$this->assertCount( 1, $stored, 'no double firing for the same request' );
+	}
+
+	public function test_trusted_submission_does_not_fire_entry_stored(): void {
+		$form   = $this->create_published_form();
+		$stored = array();
+		$this->record_stored( $stored );
+		$res = $this->service()->submit( $form, array( 'name' => 'Max', 'email' => 'max@example.org' ), array( 'trusted' => true, 'plugin' => 'pass', 'idempotency_key' => 'abc-2' ) );
+		$this->assertSame( 'created', $res['code'] );
+		$this->assertSame( array(), $stored, 'only public submissions' );
+	}
+
 	public function test_invalid_tokens(): void {
 		$form  = $this->create_published_form();
 		$other = $this->create_published_form();

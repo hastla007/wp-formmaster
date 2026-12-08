@@ -362,7 +362,7 @@ final class PrivacyIntegration {
 		}
 		if ( $removed && 'anonymize' === $mode ) {
 			/* translators: %s: number of submissions */
-			$messages[] = sprintf( __( '%s form submissions were anonymized.', 'form-captain' ), number_format_i18n( $removed ) );
+			$messages[] = sprintf( _n( '%s form submission was anonymized.', '%s form submissions were anonymized.', $removed, 'form-captain' ), number_format_i18n( $removed ) );
 		}
 		if ( $connected ) {
 			$messages[] = __( 'Some submissions were sent to connected integrations. Data in those systems is not deleted automatically unless the integration supports it.', 'form-captain' );

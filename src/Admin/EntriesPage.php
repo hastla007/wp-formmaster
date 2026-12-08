@@ -328,7 +328,7 @@ final class EntriesPage {
 			echo '<p class="description">' . esc_html(
 				sprintf(
 					/* translators: %s: number of days */
-					__( 'Items in the trash are deleted permanently after %s days.', 'form-captain' ),
+					_n( 'Items in the trash are deleted permanently after %s day.', 'Items in the trash are deleted permanently after %s days.', \FormCaptain\Service\RetentionService::trash_days(), 'form-captain' ),
 					number_format_i18n( \FormCaptain\Service\RetentionService::trash_days() )
 				)
 			) . '</p>';

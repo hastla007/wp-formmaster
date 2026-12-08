@@ -811,8 +811,10 @@ msgstr "Diese Einsendungen anzeigen"
 #. translators: %s: number of days
 #: src/Admin/EntriesPage.php:331
 #, php-format
-msgid "Items in the trash are deleted permanently after %s days."
-msgstr "Einträge im Papierkorb werden nach %s Tagen endgültig gelöscht."
+msgid "Items in the trash are deleted permanently after %s day."
+msgid_plural "Items in the trash are deleted permanently after %s days."
+msgstr[0] "Einträge im Papierkorb werden nach %s Tag endgültig gelöscht."
+msgstr[1] "Einträge im Papierkorb werden nach %s Tagen endgültig gelöscht."
 
 #: src/Admin/EntriesPage.php:348
 msgid "Search submissions"
@@ -2091,16 +2093,20 @@ msgid "Submissions are deleted permanently %s after they were received."
 msgstr "Einsendungen werden %s nach dem Eingang endgültig gelöscht."
 
 #. translators: 1: number of submissions, 2: date
-#: src/Admin/SettingsPage.php:845
+#: src/Admin/SettingsPage.php:865
 #, php-format
-msgid "Affects %1$s submissions; earliest deletion on %2$s."
-msgstr "Betrifft %1$s Einsendungen; früheste Löschung am %2$s."
+msgid "Affects %1$s submission; earliest deletion on %2$s."
+msgid_plural "Affects %1$s submissions; earliest deletion on %2$s."
+msgstr[0] "Betrifft %1$s Einsendung; früheste Löschung am %2$s."
+msgstr[1] "Betrifft %1$s Einsendungen; früheste Löschung am %2$s."
 
 #. translators: %s: number of submissions
-#: src/Admin/SettingsPage.php:847
+#: src/Admin/SettingsPage.php:867
 #, php-format
-msgid "Affects %s submissions; nothing is deleted automatically."
-msgstr "Betrifft %s Einsendungen; es wird nichts automatisch gelöscht."
+msgid "Affects %s submission; nothing is deleted automatically."
+msgid_plural "Affects %s submissions; nothing is deleted automatically."
+msgstr[0] "Betrifft %s Einsendung; es wird nichts automatisch gelöscht."
+msgstr[1] "Betrifft %s Einsendungen; es wird nichts automatisch gelöscht."
 
 #: src/Admin/SettingsPage.php:848
 msgid "Current setting"
@@ -3958,8 +3964,10 @@ msgstr "Alle Zeilen wurden geprüft. Es wurde noch nichts gespeichert."
 #. translators: %s: number of entries
 #: src/Import/EntryImportAdmin.php:492
 #, php-format
-msgid "Import %s entries"
-msgstr "%s Einträge importieren"
+msgid "Import %s entry"
+msgid_plural "Import %s entries"
+msgstr[0] "%s Eintrag importieren"
+msgstr[1] "%s Einträge importieren"
 
 #: src/Import/EntryImportAdmin.php:501
 msgid "No row can be imported. Please check the mapping or the file."
@@ -3989,10 +3997,12 @@ msgstr ""
 "auf „Weiter“ – bereits importierte Zeilen werden nicht doppelt importiert."
 
 #. translators: %s: number of entries
-#: src/Import/EntryImportAdmin.php:535
+#: src/Import/EntryImportAdmin.php:536
 #, php-format
-msgid "This import was reverted; %s entries were deleted."
-msgstr "Dieser Import wurde zurückgenommen; %s Einträge wurden gelöscht."
+msgid "This import was reverted; %s entry was deleted."
+msgid_plural "This import was reverted; %s entries were deleted."
+msgstr[0] "Dieser Import wurde zurückgenommen; %s Eintrag wurde gelöscht."
+msgstr[1] "Dieser Import wurde zurückgenommen; %s Einträge wurden gelöscht."
 
 #: src/Import/EntryImportAdmin.php:542
 msgid "Import another file"
@@ -5234,8 +5244,10 @@ msgstr ""
 #. translators: %s: number of submissions
 #: src/Privacy/PrivacyIntegration.php:365
 #, php-format
-msgid "%s form submissions were anonymized."
-msgstr "%s Formular-Einsendungen wurden anonymisiert."
+msgid "%s form submission was anonymized."
+msgid_plural "%s form submissions were anonymized."
+msgstr[0] "%s Formular-Einsendung wurde anonymisiert."
+msgstr[1] "%s Formular-Einsendungen wurden anonymisiert."
 
 #: src/Privacy/PrivacyIntegration.php:368
 msgid ""

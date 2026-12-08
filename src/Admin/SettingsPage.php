@@ -862,9 +862,9 @@ final class SettingsPage {
 					: sprintf( __( 'Submissions are deleted permanently %s after they were received.', 'form-captain' ), RetentionPeriod::label( $mode ) );
 				$suffix = null !== $p['earliest']
 					/* translators: 1: number of submissions, 2: date */
-					? sprintf( __( 'Affects %1$s submissions; earliest deletion on %2$s.', 'form-captain' ), number_format_i18n( $p['count'] ), self::local_date( $p['earliest'] ) )
+					? sprintf( _n( 'Affects %1$s submission; earliest deletion on %2$s.', 'Affects %1$s submissions; earliest deletion on %2$s.', (int) $p['count'], 'form-captain' ), number_format_i18n( $p['count'] ), self::local_date( $p['earliest'] ) )
 					/* translators: %s: number of submissions */
-					: sprintf( __( 'Affects %s submissions; nothing is deleted automatically.', 'form-captain' ), number_format_i18n( $p['count'] ) );
+					: sprintf( _n( 'Affects %s submission; nothing is deleted automatically.', 'Affects %s submissions; nothing is deleted automatically.', (int) $p['count'], 'form-captain' ), number_format_i18n( $p['count'] ) );
 				$title = $mode === $current ? __( 'Current setting', 'form-captain' ) : __( 'Your change (not saved yet)', 'form-captain' );
 				echo '<li><strong>' . esc_html( $title . ' – ' . RetentionPeriod::label( $mode ) ) . ':</strong> ' . esc_html( $text ) . ' <em>' . esc_html( $suffix ) . '</em></li>';
 			}

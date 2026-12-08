@@ -775,8 +775,10 @@ msgstr ""
 #. translators: %s: number of days
 #: src/Admin/EntriesPage.php:331
 #, php-format
-msgid "Items in the trash are deleted permanently after %s days."
-msgstr ""
+msgid "Items in the trash are deleted permanently after %s day."
+msgid_plural "Items in the trash are deleted permanently after %s days."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Admin/EntriesPage.php:348
 msgid "Search submissions"
@@ -1948,16 +1950,20 @@ msgid "Submissions are deleted permanently %s after they were received."
 msgstr ""
 
 #. translators: 1: number of submissions, 2: date
-#: src/Admin/SettingsPage.php:845
+#: src/Admin/SettingsPage.php:865
 #, php-format
-msgid "Affects %1$s submissions; earliest deletion on %2$s."
-msgstr ""
+msgid "Affects %1$s submission; earliest deletion on %2$s."
+msgid_plural "Affects %1$s submissions; earliest deletion on %2$s."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %s: number of submissions
-#: src/Admin/SettingsPage.php:847
+#: src/Admin/SettingsPage.php:867
 #, php-format
-msgid "Affects %s submissions; nothing is deleted automatically."
-msgstr ""
+msgid "Affects %s submission; nothing is deleted automatically."
+msgid_plural "Affects %s submissions; nothing is deleted automatically."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Admin/SettingsPage.php:848
 msgid "Current setting"
@@ -3616,8 +3622,10 @@ msgstr ""
 #. translators: %s: number of entries
 #: src/Import/EntryImportAdmin.php:492
 #, php-format
-msgid "Import %s entries"
-msgstr ""
+msgid "Import %s entry"
+msgid_plural "Import %s entries"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Import/EntryImportAdmin.php:501
 msgid "No row can be imported. Please check the mapping or the file."
@@ -3644,10 +3652,12 @@ msgid ""
 msgstr ""
 
 #. translators: %s: number of entries
-#: src/Import/EntryImportAdmin.php:535
+#: src/Import/EntryImportAdmin.php:536
 #, php-format
-msgid "This import was reverted; %s entries were deleted."
-msgstr ""
+msgid "This import was reverted; %s entry was deleted."
+msgid_plural "This import was reverted; %s entries were deleted."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Import/EntryImportAdmin.php:542
 msgid "Import another file"
@@ -4754,8 +4764,10 @@ msgstr ""
 #. translators: %s: number of submissions
 #: src/Privacy/PrivacyIntegration.php:365
 #, php-format
-msgid "%s form submissions were anonymized."
-msgstr ""
+msgid "%s form submission was anonymized."
+msgid_plural "%s form submissions were anonymized."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Privacy/PrivacyIntegration.php:368
 msgid ""

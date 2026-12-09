@@ -12,6 +12,8 @@ namespace FormCaptain\Privacy;
 
 use FormCaptain\Domain\Fields\FieldTypes;
 use FormCaptain\Integrations\ConnectorEvents;
+use FormCaptain\Network\Network;
+use FormCaptain\Network\NetworkSettings;
 use FormCaptain\Plugin;
 use FormCaptain\Repository\EntryRepository;
 use FormCaptain\Repository\FormRepository;
@@ -140,6 +142,12 @@ final class PrivacyIntegration {
 	 * @return array{data:array<int,array<string,mixed>>,done:bool}
 	 */
 	public function export( string $email, int $page = 1 ): array {
+		if ( ! self::network_request_allowed( $email, 'export_personal_data' ) ) {
+			return array(
+				'data' => array(),
+				'done' => true,
+			);
+		}
 		$page = max( 1, $page );
 		$ids  = $this->matching_ids( $email, self::PER_PAGE, ( $page - 1 ) * self::PER_PAGE );
 		$data = array();
@@ -339,6 +347,14 @@ final class PrivacyIntegration {
 	 * @return array{items_removed:bool,items_retained:bool,messages:string[],done:bool}
 	 */
 	public function erase( string $email, int $page = 1 ): array {
+		if ( ! self::network_request_allowed( $email, 'remove_personal_data' ) ) {
+			return array(
+				'items_removed'  => false,
+				'items_retained' => false,
+				'messages'       => array( __( 'Form Captain data was skipped: a network super admin without a role on this site may only process requests that the person confirmed by email. Ask an administrator of this site to process the request, or have the person confirm it by email.', 'form-captain' ) ),
+				'done'           => true,
+			);
+		}
 		$mode      = 'anonymize' === Settings::get( 'privacy.erasure_mode' ) ? 'anonymize' : 'delete';
 		$ids       = $this->matching_ids( $email, self::PER_PAGE, 0 );
 		$removed   = 0;
@@ -373,6 +389,60 @@ final class PrivacyIntegration {
 			'messages'       => $messages,
 			'done'           => count( $ids ) < self::PER_PAGE || count( $failed ) === count( $ids ),
 		);
+	}
+
+	/**
+	 * REV-FC-03 (decision 23 (5)): in a network, a super admin without a role of their own on the
+	 * site, with `form_captain_network.super_admin_entries` off, may only process WordPress
+	 * privacy requests that the data subject confirmed by email. Everyone else (single site,
+	 * site roles, switch on, no current user as in WP-CLI or cron) is unaffected.
+	 *
+	 * The request ID is the one WordPress core's AJAX handlers (`wp_ajax_wp_privacy_export_personal_data`,
+	 * `wp_ajax_wp_privacy_erase_personal_data`) read from `$_POST['id']` after their own nonce check;
+	 * the nonce is checked again here, without dying, so no other request can borrow the ID.
+	 * `_wp_user_request_confirmed_timestamp` is only set by `_wp_privacy_account_request_confirmed()`
+	 * when the person clicks the confirmation link; requests an admin creates as already confirmed
+	 * (`wp_create_user_request( …, 'confirmed' )`) do not have it.
+	 */
+	private static function network_request_allowed( string $email, string $action ): bool {
+		if ( ! is_multisite() ) {
+			return true;
+		}
+		$user_id = get_current_user_id();
+		if ( $user_id <= 0 || ! is_super_admin( $user_id ) || NetworkSettings::super_admin_entries() || Network::has_own_role( $user_id ) ) {
+			return true;
+		}
+		if ( self::email_confirmed_request( $email, $action ) ) {
+			return true;
+		}
+		Logger::log( 'warning', 'privacy_request_skipped_network', 'export_personal_data' === $action ? 'export' : 'erasure' );
+		return false;
+	}
+
+	/** True when the current AJAX request processes a matching, email-confirmed WordPress user request. */
+	private static function email_confirmed_request( string $email, string $action ): bool {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce verified below (and by core before).
+		$request_id = isset( $_POST['id'] ) && is_scalar( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0;
+		$nonce      = isset( $_POST['security'] ) && is_scalar( $_POST['security'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['security'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		if ( $request_id <= 0 || '' === $nonce || ! function_exists( 'wp_get_user_request' ) ) {
+			return false;
+		}
+		$nonce_action = 'export_personal_data' === $action ? 'wp-privacy-export-personal-data-' : 'wp-privacy-erase-personal-data-';
+		if ( ! wp_verify_nonce( $nonce, $nonce_action . $request_id ) ) {
+			return false;
+		}
+		$request = wp_get_user_request( $request_id );
+		if ( ! $request || $action !== $request->action_name ) {
+			return false;
+		}
+		if ( '' === trim( $email ) || strtolower( trim( (string) $request->email ) ) !== strtolower( trim( $email ) ) ) {
+			return false;
+		}
+		if ( ! in_array( $request->status, array( 'request-confirmed', 'request-completed' ), true ) ) {
+			return false;
+		}
+		return (int) get_post_meta( $request_id, '_wp_user_request_confirmed_timestamp', true ) > 0;
 	}
 
 	/** Hard delete via EntryDeletionService (reason erasure), with an equivalent fallback. */

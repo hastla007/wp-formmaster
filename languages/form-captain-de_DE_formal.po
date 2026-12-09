@@ -5277,6 +5277,19 @@ msgstr ""
 "Einige Einsendungen wurden an verbundene Integrationen übertragen. Daten in "
 "diesen Systemen werden nur gelöscht, wenn die Integration dies unterstützt."
 
+#: src/Privacy/PrivacyIntegration.php:354
+msgid ""
+"Form Captain data was skipped: a network super admin without a role on this "
+"site may only process requests that the person confirmed by email. Ask an "
+"administrator of this site to process the request, or have the person "
+"confirm it by email."
+msgstr ""
+"Form-Captain-Daten wurden übersprungen: Ein Super-Admin des Netzwerks ohne "
+"Rolle auf dieser Website darf nur Anfragen bearbeiten, die die betroffene "
+"Person per E-Mail bestätigt hat. Bitten Sie einen Administrator dieser "
+"Website, die Anfrage zu bearbeiten, oder lassen Sie die Person sie per E-"
+"Mail bestätigen."
+
 #: src/Repository/FormRepository.php:117 src/Service/FormService.php:137
 #: src/Service/FormService.php:190
 msgid ""
@@ -8231,6 +8244,17 @@ msgstr ""
 "Standardmäßig aus: Einsendungen enthalten oft personenbezogene Daten, die "
 "nur die Verantwortlichen einer Website sehen sollen. Super-Admins mit einer "
 "Rolle auf einer Website behalten die Rechte dieser Rolle."
+
+#: src/Admin/NetworkPage.php:292
+msgid ""
+"While this is off, the WordPress privacy tools (export and erase personal "
+"data) only include Form Captain data for such super admins if the person "
+"confirmed the request by email."
+msgstr ""
+"Solange das aus ist, enthalten die WordPress-Datenschutzwerkzeuge "
+"(personenbezogene Daten exportieren und löschen) für solche Super-Admins nur "
+"dann Form-Captain-Daten, wenn die betroffene Person die Anfrage per E-Mail "
+"bestätigt hat."
 
 #: src/Admin/NetworkPage.php:293
 msgid "Data deletion on uninstall"

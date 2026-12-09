@@ -4775,6 +4775,14 @@ msgid ""
 "is not deleted automatically unless the integration supports it."
 msgstr ""
 
+#: src/Privacy/PrivacyIntegration.php:354
+msgid ""
+"Form Captain data was skipped: a network super admin without a role on this "
+"site may only process requests that the person confirmed by email. Ask an "
+"administrator of this site to process the request, or have the person "
+"confirm it by email."
+msgstr ""
+
 #: src/Repository/FormRepository.php:117 src/Service/FormService.php:137
 #: src/Service/FormService.php:190
 msgid ""
@@ -7414,6 +7422,13 @@ msgid ""
 "Off by default: submissions often contain personal data that only the people "
 "responsible for a site should see. Super admins with a role on a site keep "
 "the access of that role."
+msgstr ""
+
+#: src/Admin/NetworkPage.php:292
+msgid ""
+"While this is off, the WordPress privacy tools (export and erase personal "
+"data) only include Form Captain data for such super admins if the person "
+"confirmed the request by email."
 msgstr ""
 
 #: src/Admin/NetworkPage.php:293

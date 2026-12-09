@@ -38,7 +38,7 @@
 | AC-013 | e2e | Schritt 2 Empfänger/Absender | Default = Admin-E-Mail / Site-Domain; ungültige Adresse wird abgelehnt |
 | AC-014 | e2e | Schritt 3 „Neue Seite erstellen“ | Seite (Entwurf) mit Form-Captain-Block erstellt; keine Seite ohne Aktion angelegt |
 | AC-015 | e2e | Schritt 4 Testeinsendung | Entry in Liste sichtbar; Mail-Job-Status angezeigt (gesendet / Fehlercode) |
-| AC-016 | e2e | Schritt 5 Retention | Auswahl 90 Tage / 12 Monate (vorgewählt) / manuell; Wert in `form_captain_settings[retention_mode]` |
+| AC-016 | e2e | Schritt 5 Retention | Schritt zeigt die aktuelle Aufbewahrung (Neuinstallation: „Bis zur manuellen Löschung“, Wert `manual` in `form_captain_settings[privacy][retention]`) und verlinkt auf *Einstellungen → Datenschutz & Speicherung*; dort Zeitraum 1 Tag – 30 Jahre oder manuell wählbar; Website-Zustand mahnt, solange keine Frist gesetzt ist (S9, SET-FC-01) |
 | AC-017 | e2e | Schritt 6 Suite-Erkennung ohne Suite-Plugins | Hinweis „keine erkannt“, keine Aktivierung |
 | AC-018 | manuell | Neuer Nutzer veröffentlicht Beispiel-Kontaktformular ohne Dokumentation (konzept 11) | 3 von 3 Testpersonen schaffen es in ≤ 10 min |
 | AC-019 | e2e | Dashboard | zeigt aktive Formulare, neue Einsendungen, letzte Formulare, Schnellaktionen; kein globales Upgrade-Banner |

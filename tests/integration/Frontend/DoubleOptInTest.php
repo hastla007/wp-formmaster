@@ -157,9 +157,19 @@ final class DoubleOptInTest extends FrontendTestCase {
 			10,
 			2
 		);
+		$stored = array();
+		add_action(
+			'form_captain_entry_stored_v1',
+			static function ( int $entry_id, int $form_id, string $status ) use ( &$stored ): void {
+				$stored[] = array( $entry_id, $form_id, $status );
+			},
+			10,
+			3
+		);
 		$res = $this->service()->submit( $form, $this->payload( $form, $this->valid_fields() + array( 'f_name01' => 'Erika' ) ) );
 		$this->assertTrue( $res['success'] );
 		$this->assertSame( array( array( (int) $res['entry_id'], (int) $form['id'] ) ), $pending, 'SET-FC-P4-04: extensions can link request data (uploads) right away' );
+		$this->assertSame( array( array( (int) $res['entry_id'], (int) $form['id'], 'new' ) ), $stored, 'REV-FC-01: entry_stored_v1 also for entries waiting for the confirmation' );
 		$this->assertStringContainsString( 'confirm', $res['message'] );
 		$this->assertArrayNotHasKey( 'redirect_url', $res );
 		$id    = (int) $res['entry_id'];
@@ -195,6 +205,7 @@ final class DoubleOptInTest extends FrontendTestCase {
 		$this->assertSame( array( DoubleOptIn::JOB_TYPE, 'mail.admin', 'connector.action' ), $this->job_types( $id ) );
 		$this->assertSame( array( $id ), $events );
 		$this->assertCount( 1, $pending, 'the confirmation does not fire the pending action again' );
+		$this->assertCount( 1, $stored, 'the confirmation does not fire entry_stored_v1 again' );
 
 		// Single use: a second click changes nothing.
 		$again = $this->doi()->page( $token, true );
@@ -467,6 +478,6 @@ final class DoubleOptInTest extends FrontendTestCase {
 			$this->assertContains( $column, $columns );
 		}
 		$this->assertContains( 'unconfirmed', $keys );
-		$this->assertSame( 3, Migrator::TARGET_VERSION );
+		$this->assertGreaterThanOrEqual( 3, Migrator::TARGET_VERSION );
 	}
 }

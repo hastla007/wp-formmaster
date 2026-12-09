@@ -134,7 +134,7 @@ final class SettingsSchema {
 			'appearance.accent_color'           => array(
 				'type'  => 'hex',
 				'label' => __( 'Accent color', 'form-captain' ),
-				'help'  => __( 'Used for buttons and focus outlines with base styles only.', 'form-captain' ),
+				'help'  => __( 'Used for buttons with base styles only. The button text is white or dark, whichever is easier to read; focus outlines use the text color.', 'form-captain' ),
 			),
 			'appearance.radius'                 => array(
 				'type'  => 'int',
@@ -329,11 +329,11 @@ final class SettingsSchema {
 				'options' => array(
 					'remote_addr'      => __( 'Direct connection (recommended)', 'form-captain' ),
 					'cf_connecting_ip' => __( 'CF-Connecting-IP header (Cloudflare)', 'form-captain' ),
-					'x_forwarded_for'  => __( 'X-Forwarded-For header (first address)', 'form-captain' ),
+					'x_forwarded_for'  => __( 'X-Forwarded-For header (last address, added by your proxy)', 'form-captain' ),
 					'x_real_ip'        => __( 'X-Real-IP header', 'form-captain' ),
 				),
 				'label'   => __( 'Visitor address for rate limiting', 'form-captain' ),
-				'help'    => __( 'Only choose a header if your website is really behind this service (CDN, proxy or load balancer). Otherwise visitors can fake the header and bypass rate limiting. The address is only used for the pseudonymous rate-limit hash and is never stored.', 'form-captain' ),
+				'help'    => __( 'Only choose a header if your website is really behind this service (CDN, proxy or load balancer). Otherwise visitors can fake the header and bypass rate limiting. With X-Forwarded-For, the last address in the list is used, the one your proxy added; earlier addresses can be faked. The address is only used for the pseudonymous rate-limit hash and is never stored.', 'form-captain' ),
 			),
 			'spam.global_per_ip'                => array(
 				'type'  => 'int',

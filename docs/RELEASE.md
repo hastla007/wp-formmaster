@@ -20,7 +20,7 @@ SemVer-Regel: Patch = Fehlerbehebung ohne Schemaänderung; Minor = neue Funktion
 
 Abkündigungsfrist (Suite-Spezifikation 1.0.0, R-3.7, F-03 = a, abgenommen 30.11.2026): Eine abgekündigte Action oder ein abgekündigter Filter des öffentlichen Vertrags bleibt mindestens zwei MINOR-Versionen von `FORM_CAPTAIN_CONTRACT_VERSION` **und** mindestens sechs Monate erhalten und feuert in dieser Zeit weiter über `do_action_deprecated()` bzw. `apply_filters_deprecated()`; es gilt, was später endet. Entfernt wird erst danach und nur mit einer MAJOR-Version.
 
-> `readme.txt` existiert im Repository noch nicht (P6-08). `bin/build-release.sh` erzeugt die Release-Notizen aus dem Changelog-Abschnitt `= x.y.z =` der `readme.txt`; ohne Datei bleiben sie leer und `bin/check-release.sh` schlägt fehl.
+> `bin/build-release.sh` erzeugt die Release-Notizen aus dem Changelog-Abschnitt `= x.y.z =` der `readme.txt`; `bin/check-release.sh` prüft, dass `Stable tag` zur Plugin-Version passt und dafür ein Changelog-Eintrag existiert.
 
 ## 2. Release-Checkliste
 

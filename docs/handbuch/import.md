@@ -59,7 +59,7 @@ Bisherige Einsendungen lassen sich aus einer CSV-Datei in ein **veröffentlichte
 ### Datenschutz vorab
 
 - Für die Rechtsgrundlage der Altdaten (z. B. die damalige Einwilligung) bist du als Betreiber verantwortlich. Importiere nur Daten, die du weiter speichern und verarbeiten darfst.
-- Die **Aufbewahrungsfrist** des Formulars (90 Tage, 12 Monate oder manuell) wird ab der **ursprünglichen Einsendezeit** berechnet. Zeilen, deren Frist bereits abgelaufen ist, werden nicht importiert; die übrigen werden automatisch gelöscht, sobald ihre Frist endet.
+- Die **Aufbewahrungsfrist** des Formulars (eigener Zeitraum oder der globale; bei „bis zur manuellen Löschung“ keine Frist) wird ab der **ursprünglichen Einsendezeit** berechnet. Zeilen, deren Frist bereits abgelaufen ist, werden nicht importiert; die übrigen werden automatisch gelöscht, sobald ihre Frist endet.
 - Die Datei wird nur vorübergehend in einem geschützten Verzeichnis gespeichert und nach dem Import, beim Abbrechen, spätestens aber nach **einer Stunde** gelöscht. Ihr Speicherort erscheint nie in einer Adresse.
 
 ### Schritt 1: Datei hochladen

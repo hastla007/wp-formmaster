@@ -61,7 +61,7 @@ Nach dem Absenden eine Meldung anzeigen oder auf eine **veröffentlichte** Seite
 
 ### Formulareinstellungen
 
-Texte, Zeitraum und Grenze, Pausenmeldung, Darstellung (Theme-Styling oder Form-Captain-Basisstil) und Aufbewahrung (global, 90 Tage, 12 Monate, manuell).
+Texte, Zeitraum und Grenze, Pausenmeldung, Darstellung (Theme-Styling oder Form-Captain-Basisstil) und Aufbewahrung (wie global eingestellt, eigener Zeitraum von 1 Tag bis 30 Jahre oder bis zur manuellen Löschung).
 
 - **Texte:** Beschriftung der Absende-Schaltfläche (höchstens 60 Zeichen), Hinweis auf Pflichtfelder (ein `*` im Text wird als Pflichtfeld-Markierung angezeigt) und Überschrift der Fehlerübersicht. Leer = Standardtext in der Sprache der Website.
 - **Zeitraum und Grenze:** „Einsendungen annehmen ab/bis“ (Zeitzone der Website), Höchstzahl Einsendungen (Spam und Papierkorb zählen nicht) und der Text, den Besucher stattdessen sehen. Ohne eigenen Text erscheint ein Standardtext (vor Beginn mit Datum).

@@ -24,6 +24,8 @@ Als Super-Admin findest du in der *Netzwerkverwaltung → Form Captain*:
 
 Einsendungen enthalten oft personenbezogene Daten. Deshalb sehen Super-Admins Einsendungen einer Website standardmäßig **nicht**, wenn sie dort keine eigene Rolle haben: Sie können sie weder lesen noch bearbeiten, exportieren oder löschen. Alles andere (Formulare, Einstellungen) bleibt für Super-Admins erreichbar. Hast du auf einer Website eine Rolle, gelten die Rechte dieser Rolle.
 
+Das gilt auch für die WordPress-Datenschutzwerkzeuge (*Werkzeuge → Personenbezogene Daten exportieren/löschen*): Hast du als Super-Admin keine Rolle auf der Website, enthalten Export und Löschung die Form-Captain-Daten nur, wenn die betroffene Person die Anfrage selbst über den Link in der Bestätigungsmail bestätigt hat. Eine Anfrage, die du direkt als „bestätigt“ anlegst, reicht nicht. Form Captain überspringt sie dann und zeigt bei der Löschung einen Hinweis. Bitte in diesem Fall einen Administrator der Website, die Anfrage zu bearbeiten, oder sende der Person die Bestätigungsmail.
+
 Wenn dein Netzwerk es braucht, schaltest du den Zugriff auf der Netzwerkseite unter *Super-Admin-Zugriff auf Einsendungen* frei. Kläre vorher, ob das mit den Datenschutzhinweisen der einzelnen Websites vereinbar ist.
 
 ## Vorgaben für neue Websites

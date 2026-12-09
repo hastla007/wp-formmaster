@@ -65,6 +65,17 @@ final class RendererTest extends FrontendTestCase {
 		$this->assertMatchesRegularExpression( '/<div class="fc-hp" aria-hidden="true">.*name="' . $hp . '"[^>]*tabindex="-1" autocomplete="off"/', $html );
 	}
 
+	public function test_required_checkbox_group_is_announced_as_required(): void {
+		$fields = array(
+			array( 'id' => 'f_days01', 'type' => 'checkbox', 'key' => 'days', 'label' => 'Tage', 'required' => true, 'options' => array( array( 'value' => 'mo', 'label' => 'Montag' ), array( 'value' => 'di', 'label' => 'Dienstag' ) ) ),
+			array( 'id' => 'f_opt001', 'type' => 'checkbox', 'key' => 'opt', 'label' => 'Optional', 'options' => array( array( 'value' => 'a', 'label' => 'A' ) ) ),
+		);
+		$html   = $this->render( $this->create_published_form( $fields ) );
+		// REV-FC-20: the asterisk is aria-hidden and a fieldset cannot be aria-required, so the legend says it.
+		$this->assertStringContainsString( '<legend class="fc-label">Tage <span class="fc-required" aria-hidden="true">*</span><span class="fc-sr-only"> (required)</span></legend>', $html );
+		$this->assertStringContainsString( '<legend class="fc-label">Optional</legend>', $html );
+	}
+
 	public function test_two_forms_get_unique_ids(): void {
 		$form = $this->create_published_form();
 		$html = $this->render( $form ) . $this->render( $form );
@@ -140,6 +151,10 @@ final class RendererTest extends FrontendTestCase {
 		$inline = implode( "\n", array_filter( (array) wp_scripts()->get_data( Assets::HANDLE, 'before' ), 'is_string' ) );
 		$this->assertNotSame( '', trim( $inline ), 'inline frontend config is present' );
 		$this->assertStringNotContainsString( 'nonce', $inline );
+		// Only texts the frontend script uses (REV-FC-32).
+		$this->assertStringContainsString( '"fieldShown"', $inline );
+		$this->assertStringNotContainsString( '"required"', $inline );
+		$this->assertStringNotContainsString( '"invalidEmail"', $inline );
 	}
 
 	public function test_renderer_marks_assets_and_base_mode(): void {

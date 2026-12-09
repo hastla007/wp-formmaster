@@ -49,7 +49,7 @@ Standardmäßig bleiben Formulare und Einträge beim Löschen des Plugins erhalt
 
 ## Änderungsprotokoll
 
-*Systemstatus → Änderungsprotokoll* zeigt die letzten 50 Änderungen an Einstellungen und Rollenrechten: wann, wer, über welchen Weg (Einstellungsseite, WP-CLI, Import, System), welcher Wert von alt auf neu. Geheime Werte werden nie angezeigt. Wie lange Einträge bleiben, stellst du unter *Datenschutz & Speicherung* ein (Standard 12 Monate).
+*Systemstatus → Änderungsprotokoll* zeigt die letzten 50 Änderungen an Einstellungen und Rollenrechten: wann, wer, über welchen Weg (Einstellungsseite, WP-CLI, Import, System), welcher Wert von alt auf neu. Geheime Werte werden nie angezeigt. Wie lange Einträge bleiben, stellst du unter *Datenschutz & Speicherung* ein (bei Neuinstallation bis zur manuellen Löschung, siehe oben).
 
 ## Diagnosebericht für den Support
 

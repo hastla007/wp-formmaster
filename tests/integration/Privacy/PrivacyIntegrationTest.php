@@ -218,4 +218,17 @@ final class PrivacyIntegrationTest extends TestCase {
 		$this->assertSame( array(), $this->privacy()->export( 'anon@example.org' )['data'], 'Not found again' );
 		$this->assertFalse( $this->privacy()->erase( 'anon@example.org' )['items_removed'] );
 	}
+
+	/** REV-FC-03: the network rule for super admins does not touch single sites. */
+	public function test_single_site_admin_needs_no_confirmed_request(): void {
+		if ( is_multisite() ) {
+			$this->markTestSkipped( 'Single-site run only.' );
+		}
+		$form = $this->form();
+		$this->entry( $form, 'single@example.org' );
+		$this->as_admin();
+		$_POST = array();
+		$this->assertCount( 1, $this->privacy()->export( 'single@example.org' )['data'] );
+		$this->assertTrue( $this->privacy()->erase( 'single@example.org' )['items_removed'] );
+	}
 }

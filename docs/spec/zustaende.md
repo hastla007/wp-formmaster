@@ -35,12 +35,12 @@ Veröffentlichen erzeugt einen neuen `fc_form_versions`-Snapshot, wenn sich der 
 | beliebig (außer `trash`) → `spam` | ja | `edit_entries` |
 | `spam` → `read` („kein Spam“) | ja | `edit_entries` |
 | beliebig → `trash` | ja, `previous_status` merken | `delete_entries` |
-| `trash` → `previous_status` | innerhalb 30 Tagen | `delete_entries` |
-| `trash` → gelöscht | manuell oder nach 30 Tagen | `delete_entries` / Cron |
+| `trash` → `previous_status` | innerhalb der Papierkorbfrist (`privacy.trash_days`, Vorgabe 30 Tage) | `delete_entries` |
+| `trash` → gelöscht | manuell oder nach Ablauf der Papierkorbfrist (`privacy.trash_days`, Vorgabe 30 Tage; Filter `form_captain_trash_days_v1`) | `delete_entries` / Cron |
 
 Spam-Entries (automatisch erkannt) erhalten `spam_reason`; für sie werden **keine** Mails und Connector-Jobs angelegt. Wird ein Entry von `spam` auf `read` gesetzt, werden Jobs nicht nachträglich erzeugt (Admin kann Benachrichtigung manuell senden).
 
-Jeder Wechsel feuert nach Commit `form_captain_entry_status_changed_v1( $entry_id, $old, $new )`.
+Jeder Wechsel feuert nach Commit `form_captain_entry_status_changed_v1( $entry_id, $old, $new, $form_id )` (vier Argumente, api-v1.md).
 
 ## Job
 

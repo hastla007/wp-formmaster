@@ -15,7 +15,11 @@ use FormCaptain\Admin\FormsPage;
 use FormCaptain\Service\FormService;
 use FormCaptain\Tests\Integration\TestCase;
 
+require_once dirname( __DIR__ ) . '/Entries/EntryFixtures.php';
+
 final class AdminRenderTest extends TestCase {
+
+	use \FormCaptain\Tests\Integration\Entries\EntryFixtures;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -71,6 +75,47 @@ final class AdminRenderTest extends TestCase {
 		$this->assertStringContainsString( 'id="form-captain-editor"', $editor );
 		$_GET['status'] = 'archived';
 		$this->assertStringContainsString( 'No forms match', $this->render( $this->plugin()->get( FormsPage::class ) ) );
+	}
+
+	public function test_list_counts_with_grouped_queries_and_full_form_dropdowns(): void {
+		global $wpdb;
+		$this->as_admin();
+		$this->empty_tables();
+		$repo = $this->plugin()->get( \FormCaptain\Repository\FormRepository::class );
+		$form = $this->create_published_form();
+		foreach ( array( 'new', 'read', 'spam', 'trash' ) as $status ) {
+			$this->make_entry( $form, array(), array( 'status' => $status ) );
+		}
+		$service = $this->plugin()->get( FormService::class );
+		for ( $i = 0; $i < 6; $i++ ) {
+			$service->create_blank( 'Draft ' . $i );
+		}
+		$archived = $service->create_blank( 'Zz archived' );
+		$repo->set_status( $archived, 'archived' );
+
+		$this->assertSame( array( 'draft' => 6, 'published' => 1, 'paused' => 0, 'archived' => 1 ), $repo->status_counts() );
+		$this->assertSame( array( (int) $form['id'] => array( 'new' => 1, 'read' => 1, 'spam' => 1, 'trash' => 1 ) ), self::sorted( $repo->entry_status_counts() ) );
+		$titles = $repo->titles();
+		$this->assertCount( 8, $titles );
+		$this->assertSame( 'Zz archived', end( $titles )['title'], 'archived forms last' );
+		$this->assertSame( array( 'id', 'title', 'status' ), array_keys( $titles[0] ), 'no JSON columns' );
+
+		$before = $wpdb->num_queries;
+		$list   = $this->render( $this->plugin()->get( FormsPage::class ) );
+		$used   = $wpdb->num_queries - $before;
+		$this->assertMatchesRegularExpression( '/All <span class="count">\(7\)/', $list );
+		$this->assertMatchesRegularExpression( '/Drafts <span class="count">\(6\)/', $list );
+		$this->assertMatchesRegularExpression( '/Archived <span class="count">\(1\)/', $list );
+		$this->assertStringContainsString( 'all 4 entries permanently', $list, 'delete action counts trash and spam too' );
+		$this->assertLessThan( 15, $used, 'no queries per row or per view' );
+	}
+
+	/** @param array<int,array<string,int>> $counts */
+	private static function sorted( array $counts ): array {
+		foreach ( $counts as &$by_status ) {
+			ksort( $by_status );
+		}
+		return $counts;
 	}
 
 	public function test_pages_refuse_editor_role(): void {

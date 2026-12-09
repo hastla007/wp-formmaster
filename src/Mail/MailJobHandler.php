@@ -57,6 +57,54 @@ final class MailJobHandler {
 		return $handlers;
 	}
 
+	/**
+	 * Readable text and next step for the error codes of mail jobs (REV-FC-24). Codes shared with
+	 * connector jobs (entry_deleted, entry_anonymized, consent_withdrawn, lock_expired …) come from
+	 * ConnectorRegistry::diagnostic_codes().
+	 *
+	 * @return array<string,array{label:string,next:string}>
+	 */
+	public static function error_codes(): array {
+		return array(
+			'mail_failed'          => array(
+				'label' => __( 'Email could not be sent', 'form-captain' ),
+				'next'  => __( 'WordPress could not hand the email over for delivery. It is retried automatically; if it keeps failing, send a test email under Settings → Email and consider an SMTP plugin.', 'form-captain' ),
+			),
+			'no_recipients'        => array(
+				'label' => __( 'No recipient', 'form-captain' ),
+				'next'  => __( 'Enter at least one valid recipient address in the notification settings of the form, then send the email again.', 'form-captain' ),
+			),
+			'invalid_recipient'    => array(
+				'label' => __( 'No valid recipient address', 'form-captain' ),
+				'next'  => __( 'The submission contains no valid email address for this email. Check which field the form uses as recipient.', 'form-captain' ),
+			),
+			'entry_unconfirmed'    => array(
+				'label' => __( 'Waiting for double opt-in', 'form-captain' ),
+				'next'  => __( 'No action needed. The emails are sent once the submitter confirms the link in the confirmation email.', 'form-captain' ),
+			),
+			'receipt_rate_limited' => array(
+				'label' => __( 'Too many emails to this address', 'form-captain' ),
+				'next'  => __( 'No action needed. The limit protects the address from mass emails; send the email again later if it is still needed.', 'form-captain' ),
+			),
+			'link_expired'         => array(
+				'label' => __( 'Confirmation link expired', 'form-captain' ),
+				'next'  => __( 'No action needed. The confirmation link would already have expired when the email was due.', 'form-captain' ),
+			),
+			'entry_spam'           => array(
+				'label' => __( 'Submission marked as spam', 'form-captain' ),
+				'next'  => __( 'If the submission is not spam, mark it as not spam and send the email again.', 'form-captain' ),
+			),
+			'entry_trashed'        => array(
+				'label' => __( 'Submission in the trash', 'form-captain' ),
+				'next'  => __( 'Restore the submission from the trash and send the email again if it is still needed.', 'form-captain' ),
+			),
+			'form_not_found'       => array(
+				'label' => __( 'Form deleted', 'form-captain' ),
+				'next'  => __( 'No action needed. The form was deleted before the email was sent.', 'form-captain' ),
+			),
+		);
+	}
+
 	/** @param array<string,mixed> $job */
 	public function handle_double_opt_in( array $job ): JobResult {
 		return $this->handle( $job, 'double_opt_in' );

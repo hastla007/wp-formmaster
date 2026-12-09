@@ -86,16 +86,14 @@ final class Assets {
 					array(
 						'restRoot' => esc_url_raw( rest_url( 'form-captain/v1/' ) ),
 						'i18n'     => array(
-							'sending'      => __( 'Sending…', 'form-captain' ),
-							'summary'      => __( 'Please check the following fields:', 'form-captain' ),
-							'network'      => __( 'The form could not be sent. Please check your connection and try again.', 'form-captain' ),
-							'preview'      => __( 'Preview: nothing was sent.', 'form-captain' ),
-							'required'     => __( 'This field is required.', 'form-captain' ),
-							'invalidEmail' => __( 'Please enter a valid email address.', 'form-captain' ),
+							'sending'     => __( 'Sending…', 'form-captain' ),
+							'summary'     => __( 'Please check the following fields:', 'form-captain' ),
+							'network'     => __( 'The form could not be sent. Please check your connection and try again.', 'form-captain' ),
+							'preview'     => __( 'Preview: nothing was sent.', 'form-captain' ),
 							/* translators: %s: field label */
-							'fieldShown'   => __( 'Additional field shown: %s', 'form-captain' ),
+							'fieldShown'  => __( 'Additional field shown: %s', 'form-captain' ),
 							/* translators: %s: field label */
-							'fieldHidden'  => __( 'Field hidden: %s', 'form-captain' ),
+							'fieldHidden' => __( 'Field hidden: %s', 'form-captain' ),
 						),
 					)
 				) . ';',
@@ -118,12 +116,16 @@ final class Assets {
 	}
 
 	/**
-	 * Variables of the base styles (SET-FC-32): accent colour and, when changed from the default,
-	 * corner radius, space between fields and font size.
+	 * Variables of the base styles (SET-FC-32): accent colour (with dark button text on light accents)
+	 * and, when changed from the default, corner radius, space between fields and font size.
 	 */
 	public static function base_css(): string {
 		$accent = sanitize_hex_color( (string) Settings::get( 'appearance.accent_color' ) ) ?: '#2271b1';
 		$css    = '--fc-accent:' . $accent . ';';
+		// Button text follows the accent's luminance; white is the default of the stylesheet (REV-FC-22).
+		if ( Contrast::LIGHT !== Contrast::text_color( $accent ) ) {
+			$css .= '--fc-accent-text:' . Contrast::DARK . ';';
+		}
 		$radius = max( 0, min( 24, (int) Settings::get( 'appearance.radius' ) ) );
 		if ( 4 !== $radius ) {
 			$css .= '--fc-radius:' . $radius . 'px;';

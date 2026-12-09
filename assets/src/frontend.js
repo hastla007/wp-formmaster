@@ -18,6 +18,15 @@
 		return Math.floor( Date.now() / 1000 );
 	}
 
+	/** Visible label text without the required marker and screen-reader-only additions. */
+	function labelText( label ) {
+		var copy = label.cloneNode( true );
+		Array.prototype.forEach.call( copy.querySelectorAll( '.fc-required,.fc-sr-only' ), function ( el ) {
+			el.parentNode.removeChild( el );
+		} );
+		return copy.textContent.replace( /\s*\*\s*$/, '' ).trim();
+	}
+
 	function restUrl( publicId, path ) {
 		var root = config.restRoot || '/wp-json/form-captain/v1/';
 		if ( root.charAt( root.length - 1 ) !== '/' ) {
@@ -144,7 +153,7 @@
 				var live = wrapOf( form ).querySelector( '.fc-live' );
 				var label = node.querySelector( '.fc-label' );
 				if ( live && label ) {
-					var text = label.textContent.replace( /\s*\*\s*$/, '' );
+					var text = labelText( label );
 					live.textContent = ( ( show ? i18n.fieldShown : i18n.fieldHidden ) || '' ).replace( '%s', text );
 				}
 			}
@@ -315,7 +324,7 @@
 				var li = document.createElement( 'li' );
 				var a = document.createElement( 'a' );
 				a.href = control && control.id ? '#' + control.id : '#';
-				a.textContent = ( label ? label.textContent.replace( /\s*\*\s*$/, '' ) + ': ' : '' ) + errors[ id ];
+				a.textContent = ( label ? labelText( label ) + ': ' : '' ) + errors[ id ];
 				a.addEventListener( 'click', function ( ev ) {
 					if ( control ) {
 						ev.preventDefault();

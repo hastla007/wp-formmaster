@@ -328,7 +328,7 @@ final class EntriesPage {
 			echo '<p class="description">' . esc_html(
 				sprintf(
 					/* translators: %s: number of days */
-					__( 'Items in the trash are deleted permanently after %s days.', 'form-captain' ),
+					_n( 'Items in the trash are deleted permanently after %s day.', 'Items in the trash are deleted permanently after %s days.', \FormCaptain\Service\RetentionService::trash_days(), 'form-captain' ),
 					number_format_i18n( \FormCaptain\Service\RetentionService::trash_days() )
 				)
 			) . '</p>';
@@ -376,13 +376,13 @@ final class EntriesPage {
 		echo '</form>';
 	}
 
-	/** @return array<int,array<string,mixed>> */
+	/**
+	 * Id and title of every form for the selection lists: no limit, no JSON columns (REV-FC-26).
+	 *
+	 * @return array<int,array{id:int,title:string,status:string}>
+	 */
 	private function all_forms(): array {
-		$out = array();
-		foreach ( array( '', 'archived' ) as $status ) {
-			$out = array_merge( $out, $this->forms->list( array( 'status' => $status, 'per_page' => 200, 'orderby' => 'title', 'order' => 'ASC' ) )['items'] );
-		}
-		return $out;
+		return $this->forms->titles();
 	}
 
 	private function render_detail( int $entry_id ): void {
@@ -565,7 +565,7 @@ final class EntriesPage {
 				echo '<td>' . esc_html( 'paused' === $job['status'] ? Plugin::instance()->get( ConnectorRegistry::class )->paused_label( $job ) : self::job_status_label( (string) $job['status'] ) ) . '</td>';
 				echo '<td>' . esc_html( (int) $job['attempts'] . ' / ' . (int) $job['max_attempts'] ) . '</td>';
 				$error_code = (string) ( $job['last_error_code'] ?? '' );
-				echo '<td>' . ( '' !== $error_code ? '<code>' . esc_html( $error_code ) . '</code>' : '<span aria-hidden="true">–</span><span class="screen-reader-text">' . esc_html__( 'None', 'form-captain' ) . '</span>' ) . '</td>';
+				echo '<td>' . ( '' !== $error_code ? self::job_error_html( $type, $error_code ) : '<span aria-hidden="true">–</span><span class="screen-reader-text">' . esc_html__( 'None', 'form-captain' ) . '</span>' ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- job_error_html() escapes every part.
 				echo '<td>' . esc_html( get_date_from_gmt( (string) $job['updated_gmt'], get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) ) . '</td><td>';
 				if ( in_array( $job['status'], array( 'failed', 'dead' ), true ) && ( str_starts_with( $type, 'mail.' ) || str_starts_with( $type, 'connector.' ) ) && current_user_can( $cap ) ) {
 					$this->action_form( $entry, 'retry', __( 'Send again', 'form-captain' ), array( 'job_id' => (int) $job['id'] ) );
@@ -580,6 +580,19 @@ final class EntriesPage {
 			echo '</p>';
 		}
 		echo '</div></div>';
+	}
+
+	/**
+	 * Readable error with its code and the next step (REV-FC-24): mail codes from
+	 * MailJobHandler::error_codes(), shared and connector codes via ConnectorRegistry.
+	 */
+	private static function job_error_html( string $type, string $code ): string {
+		$connector = str_starts_with( $type, 'connector.' );
+		$codes     = ( $connector ? array() : MailJobHandler::error_codes() ) + ConnectorRegistry::diagnostic_codes();
+		$label     = $codes[ $code ]['label'] ?? '';
+		$next      = $codes[ $code ]['next'] ?? ( $connector ? ConnectorRegistry::next_step( $code ) : '' );
+		return ( '' !== $label ? esc_html( $label ) . ' ' : '' ) . '<code>' . esc_html( $code ) . '</code>'
+			. ( '' !== $next ? '<br><span class="description">' . esc_html( $next ) . '</span>' : '' );
 	}
 
 	/** @param array<string,mixed> $job */

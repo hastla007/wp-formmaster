@@ -489,7 +489,7 @@ final class EntryImportAdmin {
 			submit_button(
 				sprintf(
 					/* translators: %s: number of entries */
-					__( 'Import %s entries', 'form-captain' ),
+					_n( 'Import %s entry', 'Import %s entries', (int) $check['valid'], 'form-captain' ),
 					number_format_i18n( (int) $check['valid'] )
 				),
 				'primary',
@@ -529,11 +529,12 @@ final class EntryImportAdmin {
 	private function render_result( int $form_id, string $run_id, array $run ): void {
 		echo '<h2>' . esc_html__( 'Import report', 'form-captain' ) . '</h2>';
 		if ( 'reverted' === $run['status'] ) {
+			$reverted = (int) ( $run['reverted'] ?? 0 );
 			echo '<p>' . esc_html(
 				sprintf(
 					/* translators: %s: number of entries */
-					__( 'This import was reverted; %s entries were deleted.', 'form-captain' ),
-					number_format_i18n( (int) ( $run['reverted'] ?? 0 ) )
+					_n( 'This import was reverted; %s entry was deleted.', 'This import was reverted; %s entries were deleted.', $reverted, 'form-captain' ),
+					number_format_i18n( $reverted )
 				)
 			) . '</p>';
 		}

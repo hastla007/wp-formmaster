@@ -17,7 +17,7 @@
 .fc-appearance-preview { display: flex; flex-direction: column; gap: 6px; max-width: 320px; padding: 12px; border: 1px solid #dcdcde; background: #fff; }
 .fc-preview-input { display: block; height: 32px; border: 1px solid #8c8f94; border-radius: 4px; }
 .fc-preview-button { align-self: flex-start; padding: 6px 14px; border-radius: 4px; background: #50575e; color: #fff; }
-.fc-mode-base .fc-preview-button { background: var(--fc-accent, #2271b1); }
+.fc-mode-base .fc-preview-button { background: var(--fc-accent, #2271b1); color: var(--fc-accent-text, #fff); }
 .fc-mode-base .fc-preview-input { border-color: var(--fc-accent, #2271b1); }
 .fc-card { background: #fff; border: 1px solid #dcdcde; padding: 12px 16px; margin: 0 0 16px; max-width: 980px; }
 .fc-card h3 { margin-top: 4px; }

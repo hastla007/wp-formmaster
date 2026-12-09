@@ -294,7 +294,11 @@ final class SubmissionService {
 			return $fail( Errors::STORAGE_FAILED );
 		}
 
-		// 9. After commit: public event and worker nudge. Never for spam.
+		// 9. After commit: link event for every stored public entry (spam included, REV-FC-01),
+		// then the public event and worker nudge. Never the public event for spam.
+		if ( ! $trusted ) {
+			$this->fire_stored( $entry_id, $form_id, (string) $entry['status'] );
+		}
 		if ( null !== $spam_reason ) {
 			Logger::log( 'info', 'submission_spam', 'Submission classified as spam: ' . $spam_reason, array( 'form_id' => $form_id, 'entry_id' => $entry_id ) );
 			if ( $trusted ) {
@@ -324,6 +328,31 @@ final class SubmissionService {
 		$this->dispatch_event( $form, $fields, $entry_id, (int) $version['version_no'], $values, $context, $request_id, $now );
 		Scheduler::nudge();
 		return $this->success( $form, $entry_id, $request_id, self::CODE_CREATED, $values );
+	}
+
+	/**
+	 * Fires form_captain_entry_stored_v1 once after the COMMIT of a stored public submission
+	 * (REV-FC-01): new, waiting for the double opt-in, or spam. Never for imports or trusted calls.
+	 *
+	 * @param int    $entry_id Stored entry.
+	 * @param int    $form_id  Form.
+	 * @param string $status   Entry status at storage time (`new` or `spam`).
+	 */
+	private function fire_stored( int $entry_id, int $form_id, string $status ): void {
+		try {
+			/**
+			 * A public submission was stored (contract 1.6.0, REV-FC-01). Fires exactly once per entry,
+			 * also for entries classified as spam and entries waiting for the double opt-in, so
+			 * extensions can link data of this request (e.g. uploaded files) to the entry. No values.
+			 *
+			 * @param int    $entry_id
+			 * @param int    $form_id
+			 * @param string $status   `new` or `spam`.
+			 */
+			do_action( 'form_captain_entry_stored_v1', $entry_id, $form_id, $status );
+		} catch ( \Throwable $e ) {
+			Logger::log( 'error', 'event_listener_failed', get_class( $e ), array( 'form_id' => $form_id, 'entry_id' => $entry_id ) );
+		}
 	}
 
 	/**

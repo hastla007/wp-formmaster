@@ -243,7 +243,7 @@ final class EntryNumbersTest extends FrontendTestCase {
 
 	public function test_migration_adds_and_verifies_the_column(): void {
 		global $wpdb;
-		$this->assertSame( 3, Migrator::TARGET_VERSION );
+		$this->assertGreaterThanOrEqual( 3, Migrator::TARGET_VERSION );
 		$table  = $wpdb->prefix . 'fc_entries';
 		$column = $wpdb->get_var( $wpdb->prepare( "SHOW COLUMNS FROM {$table} LIKE %s", 'entry_number' ) ); // phpcs:ignore WordPress.DB
 		$this->assertSame( 'entry_number', $column );

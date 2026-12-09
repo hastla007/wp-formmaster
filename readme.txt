@@ -23,8 +23,8 @@ Form Captain is a WordPress-native form builder and submission manager. Forms ar
 * Simple conditional logic: show or hide a field based on another field
 * Entries with status (new, read, archived, spam, trash), search, filters, notes and CSV export with formula-injection protection
 * Admin notification and optional confirmation email, sent through a durable queue with retries and visible delivery status
-* Spam protection without external services: honeypot, minimum fill-in time, rate limit and blocklist
-* Privacy tools: WordPress personal data exporter and eraser, retention (90 days, 12 months or manual), consent records, data stays on your site
+* Spam protection without external services: honeypot, minimum fill-in time, rate limits, blocklist and an optional built-in proof of work challenge (invisible to visitors, no third-party captcha)
+* Privacy tools: WordPress personal data exporter and eraser, retention period of your choice (from 1 day to 30 years or manual deletion, globally or per form), consent records, data stays on your site
 * Gutenberg block and shortcode, server-rendered and accessible markup, works without JavaScript and with page caching
 * Compatible with Yoast SEO (no changes to titles, meta, canonical, sitemaps or schema)
 * Multilingual forms with WPML or Polylang: one form, labels, options, messages and confirmation emails in the language of the page
@@ -63,7 +63,7 @@ Use a system cron job or run `wp form-captain jobs run`. As a fallback, opening 
 
 = How long are submissions kept? =
 
-12 months by default. You can choose 90 days, 12 months or manual deletion under **Settings → Privacy & storage**. Deleting the plugin keeps your data unless you explicitly opt in to deleting it.
+Until you delete them, unless you set a retention period. Under **Settings → Privacy & storage** you can choose any period from 1 day to 30 years (for example 90 days or 12 months) or manual deletion; single forms can use their own period. Site Health reminds you as long as no retention period is set. Sites that were set up before this option existed keep 12 months. Deleting the plugin keeps your data unless you explicitly opt in to deleting it.
 
 = Does Form Captain support multisite? =
 
@@ -89,11 +89,11 @@ Support for the free plugin is provided in the WordPress.org support forum. Cust
 
 == Privacy ==
 
-Form Captain stores the data your visitors enter into your forms in your WordPress database. It does not store IP addresses; for rate limiting only a short-lived, salted hash is kept. It integrates with the WordPress personal data export and erasure tools and suggests text for your privacy policy. No data is sent to the plugin authors.
+Form Captain stores the data your visitors enter into your forms in your WordPress database. It does not store IP addresses; for rate limiting only a short-lived, salted hash is kept. Submissions are kept until you delete them or until the retention period you set expires; entries in the trash are deleted after 30 days by default. It integrates with the WordPress personal data export and erasure tools and suggests text for your privacy policy. No data is sent to the plugin authors.
 
 == External services ==
 
-Form Captain does not connect to any external service. It loads no remote fonts, scripts or images and sends no telemetry. The free plugin contains no captcha provider; an extension that adds one must be enabled explicitly and states which data the provider receives. Integrations (connectors) are separate plugins and are inactive until you enable them.
+Form Captain does not connect to any external service. It loads no remote fonts, scripts or images and sends no telemetry. The free plugin contains no external captcha provider; its optional proof of work challenge is computed in the visitor's browser and checked on your own server. An extension that adds an external provider must be enabled explicitly and states which data the provider receives. Integrations (connectors) are separate plugins and are inactive until you enable them.
 
 == Source code and build ==
 

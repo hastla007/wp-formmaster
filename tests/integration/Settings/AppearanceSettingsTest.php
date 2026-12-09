@@ -12,6 +12,7 @@ namespace FormCaptain\Tests\Integration\Settings;
 
 use FormCaptain\Admin\SettingsPage;
 use FormCaptain\Frontend\Assets;
+use FormCaptain\Frontend\Contrast;
 use FormCaptain\Settings\Settings;
 use FormCaptain\Settings\SettingsSchema;
 use FormCaptain\Tests\Integration\TestCase;
@@ -42,6 +43,33 @@ final class AppearanceSettingsTest extends TestCase {
 		$this->assertSame( '.fc-mode-base{--fc-accent:#2271b1;}', Assets::base_css() );
 		Assets::enqueue( 'inherit' );
 		$this->assertSame( '', $this->inline_css(), 'nothing extra for theme styling' );
+	}
+
+	public function test_button_text_follows_the_accent_luminance_and_focus_does_not_use_the_accent(): void {
+		$this->assertSame( Contrast::LIGHT, Contrast::text_color( '#2271b1' ) );
+		$this->assertSame( Contrast::DARK, Contrast::text_color( '#ffff00' ) );
+		$this->assertEqualsWithDelta( 21.0, Contrast::ratio( '#fff', '#000000' ), 0.001 );
+
+		$this->appearance( array( 'accent_color' => '#ffff00' ) );
+		$this->assertSame( '.fc-mode-base{--fc-accent:#ffff00;--fc-accent-text:#1d2327;}', Assets::base_css() );
+
+		$css = (string) file_get_contents( FORM_CAPTAIN_DIR . 'assets/src/frontend.css' );
+		$this->assertStringContainsString( 'color: var(--fc-accent-text);', $css );
+		$this->assertStringNotContainsString( 'outline: 2px solid var(--fc-accent)', $css, 'focus outline independent of the accent' );
+	}
+
+	public function test_saving_a_low_contrast_accent_warns(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertSame( '', SettingsPage::accent_contrast_warning( '#2271b1' ) );
+		$this->assertSame( '', SettingsPage::accent_contrast_warning( '#ffff00' ), 'dark text is readable' );
+		$this->assertStringContainsString( '4.0:1', SettingsPage::accent_contrast_warning( '#808080' ) );
+
+		$page   = $this->plugin()->get( SettingsPage::class );
+		$notice = $page->save_tab( 'appearance', array_merge( Settings::all()['appearance'], array( 'accent_color' => '#808080' ) ) );
+		$this->assertSame( 'success', $notice['type'], 'saved anyway' );
+		$this->assertStringContainsString( '4.5:1', implode( ' ', $notice['messages'] ) );
+		$notice = $page->save_tab( 'appearance', array_merge( Settings::all()['appearance'], array( 'accent_color' => '#1d4f7a' ) ) );
+		$this->assertStringNotContainsString( '4.5:1', implode( ' ', $notice['messages'] ) );
 	}
 
 	public function test_base_style_variables(): void {

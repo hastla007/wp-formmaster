@@ -32,6 +32,9 @@ final class RateLimiter {
 	/** form_captain_submit_v1 per form + source (RL-09). */
 	public const API_LIMIT = 120;
 
+	/** Default number of own proxies that append to X-Forwarded-For (REV-FC-04). */
+	public const TRUSTED_PROXY_HOPS = 1;
+
 	/** Trusted client IP sources (SET-FC-16): setting value => $_SERVER key. */
 	public const IP_SOURCES = array(
 		'remote_addr'      => 'REMOTE_ADDR',
@@ -42,8 +45,9 @@ final class RateLimiter {
 
 	/**
 	 * Client IP from REMOTE_ADDR or, when the operator chose one in `spam.client_ip_source`, from a
-	 * proxy header (X-Forwarded-For: first address). Falls back to REMOTE_ADDR when the header is
-	 * missing or invalid. The filter `form_captain_client_ip` still wins.
+	 * proxy header. X-Forwarded-For: the address the trusted proxy appended, counted from the right
+	 * (REV-FC-04; earlier addresses can be set by the visitor). Falls back to REMOTE_ADDR when the
+	 * header is missing, too short or invalid. The filter `form_captain_client_ip` still wins.
 	 */
 	public static function client_ip(): string {
 		$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['REMOTE_ADDR'] ) ) : '';
@@ -59,8 +63,24 @@ final class RateLimiter {
 			return null;
 		}
 		$value = sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) );
-		$value = trim( explode( ',', $value )[0] );
+		if ( 'HTTP_X_FORWARDED_FOR' === $key ) {
+			$value = self::forwarded_for( $value );
+		}
+		$value = trim( $value );
 		return false !== filter_var( $value, FILTER_VALIDATE_IP ) ? $value : null;
+	}
+
+	/**
+	 * Address in an X-Forwarded-For list that the own proxies vouch for (REV-FC-04). Proxies append
+	 * the address they saw, so only the rightmost entries are trustworthy; the leftmost ones come
+	 * from the visitor. With N trusted proxies (filter `form_captain_trusted_proxy_hops_v1`, 1–10,
+	 * default 1) the visitor address is the N-th entry from the right. A shorter list → '' (fallback).
+	 */
+	private static function forwarded_for( string $value ): string {
+		$list = array_values( array_filter( array_map( 'trim', explode( ',', $value ) ), static fn( string $part ): bool => '' !== $part ) );
+		$hops = (int) apply_filters( 'form_captain_trusted_proxy_hops_v1', self::TRUSTED_PROXY_HOPS );
+		$hops = max( 1, min( 10, $hops ) );
+		return count( $list ) >= $hops ? $list[ count( $list ) - $hops ] : '';
 	}
 
 	/** IPv6 shortened to /64, IPv4 kept. */

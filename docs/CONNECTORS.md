@@ -119,6 +119,8 @@ Vom Kern gesetzte Codes (Integrationen zeigt je Code den nächsten Schritt):
 | `incompatible_contract` | Major passt nicht | fail |
 | `entitlement_missing` | Pro-Recht fehlt/abgelaufen | fail |
 | `entry_deleted`, `entry_anonymized`, `entry_spam` | Entry nicht mehr zustellbar | fail, Callback wird nicht aufgerufen |
+| `consent_withdrawn` | Einwilligung zum Entry widerrufen (`consent_withdrawn_gmt` gesetzt): offene Jobs werden beim Widerruf mit diesem Code abgebrochen (`cancelled`); ein Job, der danach noch läuft, endet mit `fail` | cancelled bzw. fail, Callback wird nicht aufgerufen |
+| `form_not_found` | Formular des Entries gelöscht (auch bei den Ereignissen `consent_withdrawn`/`entry_deleted`, die nur IDs tragen) | fail, Callback wird nicht aufgerufen |
 | `action_removed`, `action_disabled` | Aktion im Formular entfernt/aus | fail |
 | `event_not_subscribed` | Aktion nennt das Ereignis des Jobs nicht mehr in `events` (seit 1.4.0) | fail |
 | `mapping_incomplete`, `mapping_type_mismatch`, `sensitive_field` | Mapping ungültig | fail (nach Korrektur manuell wiederholen) |

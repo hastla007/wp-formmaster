@@ -67,6 +67,7 @@ final class MultisiteTest extends TestCase {
 		}
 		delete_site_option( NetworkSettings::OPTION );
 		Settings::flush_caches();
+		$_POST = array();
 		parent::tear_down();
 	}
 
@@ -542,6 +543,131 @@ final class MultisiteTest extends TestCase {
 
 		switch_to_blog( $three );
 		$this->assertCount( 2, $this->plugin()->get( PrivacyIntegration::class )->export( 'same@example.org' )['data'], 'Site 3 untouched' );
+		restore_current_blog();
+	}
+
+	/* --- REV-FC-03: WordPress privacy tools (decision 23 (5)) --------------- */
+
+	/** Creates a WordPress user request; `$by_email` confirms it the way the confirmation link does. */
+	private function user_request( string $email, string $action, bool $by_email ): int {
+		$id = wp_create_user_request( $email, $action, array(), $by_email ? 'pending' : 'confirmed' );
+		$this->assertIsInt( $id );
+		if ( $by_email ) {
+			_wp_privacy_account_request_confirmed( $id );
+		}
+		return $id;
+	}
+
+	/** Simulates the POST fields of core's privacy AJAX handler for the current user. */
+	private function privacy_post( int $request_id, string $action ): void {
+		$prefix = 'export_personal_data' === $action ? 'wp-privacy-export-personal-data-' : 'wp-privacy-erase-personal-data-';
+		$_POST  = array(
+			'id'       => (string) $request_id,
+			'security' => wp_create_nonce( $prefix . $request_id ),
+			'page'     => '1',
+		);
+	}
+
+	/** @return array{0:int,1:int[]} site ID and entry IDs of two entries of person@example.org */
+	private function privacy_site(): array {
+		$two = $this->site();
+		$this->first_request( $two );
+		switch_to_blog( $two );
+		$form = $this->create_published_form();
+		$ids  = array();
+		foreach ( array( 'person@example.org', 'person@example.org' ) as $mail ) {
+			$ids[] = $this->make_entry( $form, array( 'f_name01' => 'Data Subject', 'f_mail01' => $mail ) );
+		}
+		restore_current_blog();
+		return array( $two, $ids );
+	}
+
+	public function test_privacy_tools_for_super_admin_without_role_need_an_email_confirmed_request(): void {
+		global $wpdb;
+		list( $two, $ids ) = $this->privacy_site();
+		$super             = self::factory()->user->create();
+		grant_super_admin( $super );
+		$privacy = $this->plugin()->get( PrivacyIntegration::class );
+
+		switch_to_blog( $two );
+		wp_set_current_user( $super );
+		$this->assertFalse( Network::has_own_role( $super ) );
+
+		// No request at all (e.g. another plugin calls the exporter).
+		$this->assertSame( array( 'data' => array(), 'done' => true ), $privacy->export( 'person@example.org' ) );
+		$erase = $privacy->erase( 'person@example.org' );
+		$this->assertFalse( $erase['items_removed'] );
+		$this->assertFalse( $erase['items_retained'] );
+		$this->assertTrue( $erase['done'] );
+		$this->assertStringContainsString( 'confirmed by email', $erase['messages'][0] );
+		$this->assertNotNull( $this->entries()->find( $ids[0] ) );
+
+		// Created by the admin as already confirmed: no confirmation by the person.
+		$admin_export = $this->user_request( 'person@example.org', 'export_personal_data', false );
+		$this->privacy_post( $admin_export, 'export_personal_data' );
+		$this->assertSame( array(), $privacy->export( 'person@example.org' )['data'] );
+		$admin_erase = $this->user_request( 'person@example.org', 'remove_personal_data', false );
+		$this->privacy_post( $admin_erase, 'remove_personal_data' );
+		$this->assertFalse( $privacy->erase( 'person@example.org' )['items_removed'] );
+		$this->assertNotNull( $this->entries()->find( $ids[0] ) );
+		wp_delete_post( $admin_export, true );
+		wp_delete_post( $admin_erase, true );
+
+		// Pending (not yet confirmed) request.
+		$pending = wp_create_user_request( 'person@example.org', 'export_personal_data' );
+		$this->privacy_post( $pending, 'export_personal_data' );
+		$this->assertSame( array(), $privacy->export( 'person@example.org' )['data'] );
+		wp_delete_post( $pending, true );
+
+		// Confirmed by the person: works, but only with the matching nonce, action and address.
+		$export = $this->user_request( 'PERSON@example.org', 'export_personal_data', true );
+		$this->privacy_post( $export, 'export_personal_data' );
+		$this->assertCount( 2, $privacy->export( 'person@example.org' )['data'], 'Email-confirmed request, address case-insensitive' );
+		$this->assertSame( array(), $privacy->export( 'other@example.org' )['data'], 'Different address' );
+		$this->assertFalse( $privacy->erase( 'person@example.org' )['items_removed'], 'Export request does not allow erasure' );
+		$_POST['security'] = 'invalid';
+		$this->assertSame( array(), $privacy->export( 'person@example.org' )['data'], 'Invalid nonce' );
+		wp_update_post( array( 'ID' => $export, 'post_status' => 'request-completed' ) );
+		$this->privacy_post( $export, 'export_personal_data' );
+		$this->assertCount( 2, $privacy->export( 'person@example.org' )['data'], 'Completed request may be exported again' );
+
+		$erase_id = $this->user_request( 'person@example.org', 'remove_personal_data', true );
+		$this->privacy_post( $erase_id, 'remove_personal_data' );
+		$this->assertTrue( $privacy->erase( 'person@example.org' )['items_removed'] );
+		$this->assertNull( $this->entries()->find( $ids[0] ) );
+		$this->assertNull( $this->entries()->find( $ids[1] ) );
+
+		$log = $wpdb->get_results( $wpdb->prepare( 'SELECT message FROM ' . Tables::name( Tables::LOG ) . ' WHERE code = %s', 'privacy_request_skipped_network' ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		$this->assertNotEmpty( $log );
+		foreach ( $log as $row ) {
+			$this->assertStringNotContainsStringIgnoringCase( 'example.org', (string) $row['message'], 'No personal data in the log' );
+		}
+		restore_current_blog();
+	}
+
+	public function test_privacy_tools_unchanged_for_site_roles_and_with_the_switch_on(): void {
+		list( $two ) = $this->privacy_site();
+		$privacy     = $this->plugin()->get( PrivacyIntegration::class );
+		$member      = self::factory()->user->create();
+		grant_super_admin( $member );
+		add_user_to_blog( $two, $member, 'administrator' );
+		$site_admin = self::factory()->user->create();
+		add_user_to_blog( $two, $site_admin, 'administrator' );
+		$super = self::factory()->user->create();
+		grant_super_admin( $super );
+
+		switch_to_blog( $two );
+		foreach ( array( 'super admin with a role' => $member, 'site admin' => $site_admin ) as $label => $user ) {
+			wp_set_current_user( $user );
+			$this->assertCount( 2, $privacy->export( 'person@example.org' )['data'], $label );
+		}
+		wp_set_current_user( 0 );
+		$this->assertCount( 2, $privacy->export( 'person@example.org' )['data'], 'No current user (WP-CLI, cron)' );
+
+		NetworkSettings::update( array( 'super_admin_entries' => true ) );
+		wp_set_current_user( $super );
+		$this->assertCount( 2, $privacy->export( 'person@example.org' )['data'], 'Switch on' );
+		$this->assertTrue( $privacy->erase( 'person@example.org' )['items_removed'], 'Switch on' );
 		restore_current_blog();
 	}
 

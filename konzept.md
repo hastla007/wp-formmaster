@@ -41,10 +41,10 @@ Diese Entscheidungen gelten als Planungsgrundlage für die erste Umsetzung. Änd
 | **Free-Versprechen** | Unbegrenzte Formulare und Einsendungen; im Free gibt es keine künstliche Submission-Grenze, keine Pflichtregistrierung und keinen Lizenzserverkontakt. |
 | **Pro-Logik** | Ein einziges eigenständiges Add-on mit vollständigem Pro-Funktionsumfang; keine Einzel-Add-ons. Pro-Tarife unterscheiden sich nur durch Site-Limit und Support. |
 | **MVP v1.0** | Formulareditor, 3 Vorlagen (Kontakt, Angebot, Support), Kernfelder, einfache bedingte Feldanzeige, Einträge, E-Mail, Basisspamschutz, Export, Block/Shortcode, Datenschutzwerkzeuge und Installationsassistent. |
-| **Nicht im MVP** | Zahlungen, Datei-Uploads, PDF-Erzeugung, Multi-Step, CRM-spezifische Connectoren, Abandonment, Umfragen/Quiz, öffentliche Entry-Ansichten, Multisite-Netzwerkverwaltung und KI-Formularerstellung. |
+| **Nicht im MVP** | Zahlungen, Datei-Uploads, PDF-Erzeugung, Multi-Step, CRM-spezifische Connectoren, Abandonment, Umfragen/Quiz, öffentliche Entry-Ansichten und KI-Formularerstellung. Multisite gehört seit Entscheidung 23 (24.11.2026) dazu, siehe „Unterstützungsumfang v1“. |
 | **Erste Pro-Version** | Multi-Step, Datei-Uploads, erweiterte Bedingungen/Routing, Webhooks, PDF aus Einsendungen, Integrations-/Fehlerprotokoll und WooCommerce-Käuferfragebögen je Produkt nach bestätigtem Kauf. Zahlungen durch Form Captain folgen erst nach stabiler v1.x und separater Provider-/Refund-Prüfung. |
 | **Suite-Reihenfolge** | Öffentlicher Vertrag ab Free v1.0; zuerst Pass Captain (Einbettung/Event-Kontext), danach Voucher Captain (Anfrage/Firmenbestellung), anschließend Review Captain (optionale lokale Review-Übergabe) und Affiliate Captain. |
-| **Unterstützungsumfang v1** | WordPress 7.0+, PHP 8.5+ (MySQL 9.7+ oder MariaDB 12.3+; Entscheidung 21), WooCommerce optional ab Version 11.2.2; HPOS und klassischer Bestellspeicher. Free v1.0 greift nicht in Verkauf, Checkout oder Zahlung ein. Das Pro-Fragebogenmodul arbeitet nach Bestellung und muss Bestellungen aus klassischem sowie Block-Checkout unterstützen, ohne Checkout-Felder oder Zahlungsablauf zu verändern. CI prüft Mindest- und aktuelle Versionen. Multisite wird unterstützt, Daten strikt je Site (Entscheidung 23, SET-FC-44, `docs/planung/multisite.md`). |
+| **Unterstützungsumfang v1** | WordPress 7.0+, PHP 8.5+ (MySQL 9.7+ oder MariaDB 12.3+; Entscheidung 21), WooCommerce optional ab Version 11.2.2; HPOS und klassischer Bestellspeicher. Free v1.0 greift nicht in Verkauf, Checkout oder Zahlung ein. Das Pro-Fragebogenmodul arbeitet nach Bestellung und muss Bestellungen aus klassischem sowie Block-Checkout unterstützen, ohne Checkout-Felder oder Zahlungsablauf zu verändern. CI prüft Mindest- und aktuelle Versionen. Multisite wird unterstützt, Daten strikt je Site, mit Netzwerkseite (Schema- und Warteschlangenzustand je Site ohne Inhalte, Massenmigration, Vorgaben für neue Sites, Schalter für den Super-Admin-Zugriff auf Einsendungen; Entscheidung 23, SET-FC-44, SET-FC-35, `docs/planung/multisite.md`). |
 | **Sprachen v1** | Englisch als Quelltextsprache und de_DE/de_AT Übersetzungen; weitere Übersetzungen nach stabiler Textdomain und Übersetzungsworkflow. |
 
 **Produktabgrenzung:** Form Captain ist zunächst kein allgemeiner No-Code-App-Builder. Keine dynamischen Datenbanken, Kundenportale oder komplexen Genehmigungsketten in v1. Diese würden Support- und Sicherheitsumfang unverhältnismäßig erhöhen.
@@ -121,7 +121,7 @@ Tarifnamen und -schlüssel suiteweit `single`/`business`/`agency` (Angleichung 2
 3. Voucher Captain-Adapter für Gutscheinanfrage/Firmenbestellung nach expliziter Prüfung und Bestätigung.
 4. Affiliate- und Review-Adapter.
 5. CRM-Connectoren; Zahlungen nur nach stabiler Webhook-/Idempotenzbasis und eigener Provider-/Refund-Spezifikation.
-6. Weitere Migrationen, Analytics, White-Label und Multisite nur nach Nutzungsdaten/Nachfrage.
+6. Weitere Migrationen, Analytics und White-Label nur nach Nutzungsdaten/Nachfrage. (Multisite ist nicht mehr Teil dieser Liste: seit Entscheidung 23 in v1.0 enthalten.)
 
 **Wichtig für die Konkurrenzfähigkeit:** Einfache bedingte Anzeige wird in Free geliefert, weil sie bei starken kostenlosen Wettbewerbern Teil des Basispakets ist. Die bezahlte Abgrenzung liegt bei komplexen Regeln und Aktionen statt bei einer künstlichen Sperre der einfachsten Logik.
 
@@ -429,7 +429,7 @@ Implementierung und Tests orientieren sich an den offiziellen Yoast-Entwicklerdo
 - Externe Aktionen asynchron ausführen können, mit Idempotenz, Retry-Limits, Dead-letter-/Fehlerstatus und Admin-Protokoll. Kernsubmission darf durch ausgefallene CRM-/Webhook-Dienste nicht verloren gehen.
 - REST-Routen mit WordPress-Nonce für Admin und geeigneter öffentlicher Token-/Rate-Limit-Strategie für Einreichung; öffentliche Submit-Routen erlauben nur definierte Operationen.
 - HPOS-kompatibler Woo-Adapter; keine Abhängigkeit von WooCommerce für das Kernplugin.
-- Multisite: Daten pro Site, Netzwerkaktivierung mit klarer Datenmigration und Capabilities; Entscheidung vor MVP festlegen.
+- Multisite: Daten pro Site, Netzwerkaktivierung mit klarer Datenmigration und Capabilities; entschieden mit Entscheidung 23 (24.11.2026) und umgesetzt (SET-FC-44, `docs/planung/multisite.md`).
 - Uninstall löscht Formulare/Einträge nur nach expliziter Admin-Auswahl und dokumentierter Bestätigung.
 - PHP-/WordPress-Mindestversion: WP 7.0+ und PHP 8.5+, WooCommerce 11.2.2+, Datenbank MySQL 9.7+ oder MariaDB 12.3+ (Entscheidung 21); CI-Matrix muss zusätzlich gegen aktuelle stabile Versionen laufen.
 

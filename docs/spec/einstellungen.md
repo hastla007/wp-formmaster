@@ -29,6 +29,7 @@ Gespeichert als eine Option `form_captain_settings` (Array, autoload). Jede Opti
 | E-Mail | `email.logo_id` | attachment (Bild), 0 = keins | 0 | Logo oben in HTML-Mails |
 | Datenschutz | `privacy.retention` | Zeitraum `<Zahl><d\|m\|y>` oder `manual` | `manual` (S9; bestehende Installationen behalten ihren Wert, ohne gespeicherten Wert `12m`) | SET-FC-01; Website-Zustand mahnt, solange keine Frist gesetzt ist (Test `form_captain_retention`); 1 Tag – 30 Jahre; Kalenderrechnung (12m = 1y); Änderung braucht Bestätigung; Filter `form_captain_retention_seconds_v1` gewinnt |
 | Datenschutz | `privacy.trash_days` | int 1–90 | 30 | Filter `form_captain_trash_days_v1` gewinnt (1–365) |
+| Datenschutz | `privacy.erasure_mode` | enum `delete`/`anonymize` | `delete` | Verhalten bei Anfragen unter *Werkzeuge → Personenbezogene Daten löschen*: Einsendungen vollständig löschen oder anonymisieren (Auswahlwerte und Einwilligungsnachweis bleiben); datenschutz.md Abschnitt 6.4 |
 | Datenschutz | `privacy.delete_data_on_uninstall` | bool | false | erfordert Bestätigungstext |
 | Datenschutz | `privacy.policy_page_hint` | bool | true | Vorbelegung „Datenschutzerklärung verlinken“ für neue Einwilligungsfelder (Editor und Formularvorlagen); bestehende Felder behalten ihre Wahl |
 | Datenschutz | `privacy.change_log_months` | int 1–120 | 12 | Aufbewahrung des Änderungsprotokolls; Filter `form_captain_change_log_months_v1` gewinnt |
@@ -40,7 +41,7 @@ Gespeichert als eine Option `form_captain_settings` (Array, autoload). Jede Opti
 | Spamschutz | `spam.rate_limit` | int 1–100 | 5 | je Zeitfenster / Formular / IP-Hash; Filter `form_captain_spam_limits_v1` (Schlüssel `rate_limit`) gewinnt |
 | Spamschutz | `spam.blocklist` | text ≤ 10 000 | leer | ein Begriff/Domain je Zeile |
 | Spamschutz | `spam.captcha_provider` | enum `none`/`pow`/Erweiterung | `none` | `pow` = eingebauter Proof of Work (docs/spam-proof-of-work.md); externe Anbieter via Erweiterung mit Bestätigung |
-| Spamschutz | `spam.client_ip_source` | enum `remote_addr`/`cf_connecting_ip`/`x_forwarded_for`/`x_real_ip` | `remote_addr` | SET-FC-16; Kopfzeile nur hinter dem Dienst wählen (Warnhinweis); ungültige/fehlende Kopfzeile → `REMOTE_ADDR`; Filter `form_captain_client_ip` gewinnt |
+| Spamschutz | `spam.client_ip_source` | enum `remote_addr`/`cf_connecting_ip`/`x_forwarded_for`/`x_real_ip` | `remote_addr` | SET-FC-16; Kopfzeile nur hinter dem Dienst wählen (Warnhinweis); bei `x_forwarded_for` die rechteste, vom eigenen Proxy angefügte Adresse (REV-FC-04; bei mehreren eigenen Proxys Filter `form_captain_trusted_proxy_hops_v1`, 1–10, Standard 1, zählt von rechts); ungültige/fehlende/zu kurze Kopfzeile → `REMOTE_ADDR`; Filter `form_captain_client_ip` gewinnt |
 | Spamschutz | `spam.global_per_ip` | int 1–1000 | 20 | SET-FC-34; Einsendungen je IP-Hash über alle Formulare im Zeitfenster |
 | Spamschutz | `spam.token_minutes` | int 5–1440 | 120 | SET-FC-34; Gültigkeit des Formular-Tokens |
 | Spamschutz | `spam.window_minutes` | int 1–1440 | 10 | Zeitfenster aller Sendegrenzen; Filter `form_captain_spam_limits_v1` gewinnt |
@@ -75,7 +76,6 @@ Neue Formularwerte: einen Eintrag in `definitions()` im passenden Abschnitt erg�
 | `uploads.types` | Dateitypen und Größe | Allgemein |
 | `uploads.max_files` | mehrere Dateien | Allgemein |
 | `multistep.draft_days` | gespeicherte Entwürfe | Allgemein |
-| `webhooks` | Webhooks allgemein | Allgemein |
 | `webhooks.timeout` | Webhook-Zustellung/Wiederholung | Allgemein |
 | `woo.reminder_days` | Fragebogen-Erinnerung | Allgemein |
 | `woo.link_days` | Gültigkeit des Fragebogen-Links | Allgemein |
@@ -85,7 +85,6 @@ Neue Formularwerte: einen Eintrag in `definitions()` im passenden Abschnitt erg�
 | `recipient_rules` | Empfänger nach Regel | E-Mail |
 | `pdf.attach_notification` | PDF-Anhang | E-Mail |
 | `uploads.file_retention_days` | Dateien früher löschen | Datenschutz |
-| `upload_virus_scan` | Virenprüfung | Spamschutz |
 
 ## Änderungsprotokoll (SET-FC-15)
 

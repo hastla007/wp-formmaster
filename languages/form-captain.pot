@@ -775,8 +775,10 @@ msgstr ""
 #. translators: %s: number of days
 #: src/Admin/EntriesPage.php:331
 #, php-format
-msgid "Items in the trash are deleted permanently after %s days."
-msgstr ""
+msgid "Items in the trash are deleted permanently after %s day."
+msgid_plural "Items in the trash are deleted permanently after %s days."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Admin/EntriesPage.php:348
 msgid "Search submissions"
@@ -1702,6 +1704,15 @@ msgstr ""
 msgid "Some settings were not saved. Please check the highlighted fields."
 msgstr ""
 
+#. translators: %s: contrast ratio, e.g. "3.9"
+#: src/Admin/SettingsPage.php:159
+#, php-format
+msgid ""
+"Button text on this accent color only reaches a contrast of %s:1, even with "
+"the automatically chosen text color. At least 4.5:1 is recommended; choose a "
+"darker or lighter color."
+msgstr ""
+
 #: src/Admin/SettingsPage.php:163
 msgid "Unknown country profile."
 msgstr ""
@@ -1939,16 +1950,20 @@ msgid "Submissions are deleted permanently %s after they were received."
 msgstr ""
 
 #. translators: 1: number of submissions, 2: date
-#: src/Admin/SettingsPage.php:845
+#: src/Admin/SettingsPage.php:865
 #, php-format
-msgid "Affects %1$s submissions; earliest deletion on %2$s."
-msgstr ""
+msgid "Affects %1$s submission; earliest deletion on %2$s."
+msgid_plural "Affects %1$s submissions; earliest deletion on %2$s."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %s: number of submissions
-#: src/Admin/SettingsPage.php:847
+#: src/Admin/SettingsPage.php:867
 #, php-format
-msgid "Affects %s submissions; nothing is deleted automatically."
-msgstr ""
+msgid "Affects %s submission; nothing is deleted automatically."
+msgid_plural "Affects %s submissions; nothing is deleted automatically."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Admin/SettingsPage.php:848
 msgid "Current setting"
@@ -3255,6 +3270,10 @@ msgstr ""
 msgid "Leave this field empty"
 msgstr ""
 
+#: src/Frontend/Renderer.php:327
+msgid "(required)"
+msgstr ""
+
 #: src/Frontend/Renderer.php:351
 msgid "Privacy policy"
 msgstr ""
@@ -3603,8 +3622,10 @@ msgstr ""
 #. translators: %s: number of entries
 #: src/Import/EntryImportAdmin.php:492
 #, php-format
-msgid "Import %s entries"
-msgstr ""
+msgid "Import %s entry"
+msgid_plural "Import %s entries"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Import/EntryImportAdmin.php:501
 msgid "No row can be imported. Please check the mapping or the file."
@@ -3631,10 +3652,12 @@ msgid ""
 msgstr ""
 
 #. translators: %s: number of entries
-#: src/Import/EntryImportAdmin.php:535
+#: src/Import/EntryImportAdmin.php:536
 #, php-format
-msgid "This import was reverted; %s entries were deleted."
-msgstr ""
+msgid "This import was reverted; %s entry was deleted."
+msgid_plural "This import was reverted; %s entries were deleted."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Import/EntryImportAdmin.php:542
 msgid "Import another file"
@@ -4539,6 +4562,94 @@ msgstr ""
 msgid "Confirm submission"
 msgstr ""
 
+#: src/Mail/MailJobHandler.php:70
+msgid "Email could not be sent"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:71
+msgid ""
+"WordPress could not hand the email over for delivery. It is retried "
+"automatically; if it keeps failing, send a test email under Settings → Email "
+"and consider an SMTP plugin."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:74
+msgid "No recipient"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:75
+msgid ""
+"Enter at least one valid recipient address in the notification settings of "
+"the form, then send the email again."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:78
+msgid "No valid recipient address"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:79
+msgid ""
+"The submission contains no valid email address for this email. Check which "
+"field the form uses as recipient."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:82
+msgid "Waiting for double opt-in"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:83
+msgid ""
+"No action needed. The emails are sent once the submitter confirms the link "
+"in the confirmation email."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:86
+msgid "Too many emails to this address"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:87
+msgid ""
+"No action needed. The limit protects the address from mass emails; send the "
+"email again later if it is still needed."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:90
+msgid "Confirmation link expired"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:91
+msgid ""
+"No action needed. The confirmation link would already have expired when the "
+"email was due."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:94
+msgid "Submission marked as spam"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:95
+msgid ""
+"If the submission is not spam, mark it as not spam and send the email again."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:98
+msgid "Submission in the trash"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:99
+msgid ""
+"Restore the submission from the trash and send the email again if it is "
+"still needed."
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:102
+msgid "Form deleted"
+msgstr ""
+
+#: src/Mail/MailJobHandler.php:103
+msgid "No action needed. The form was deleted before the email was sent."
+msgstr ""
+
 #: src/Mail/TestMail.php:37
 msgid "Unknown email type."
 msgstr ""
@@ -4653,13 +4764,23 @@ msgstr ""
 #. translators: %s: number of submissions
 #: src/Privacy/PrivacyIntegration.php:365
 #, php-format
-msgid "%s form submissions were anonymized."
-msgstr ""
+msgid "%s form submission was anonymized."
+msgid_plural "%s form submissions were anonymized."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Privacy/PrivacyIntegration.php:368
 msgid ""
 "Some submissions were sent to connected integrations. Data in those systems "
 "is not deleted automatically unless the integration supports it."
+msgstr ""
+
+#: src/Privacy/PrivacyIntegration.php:354
+msgid ""
+"Form Captain data was skipped: a network super admin without a role on this "
+"site may only process requests that the person confirmed by email. Ask an "
+"administrator of this site to process the request, or have the person "
+"confirm it by email."
 msgstr ""
 
 #: src/Repository/FormRepository.php:117 src/Service/FormService.php:137
@@ -5708,7 +5829,9 @@ msgid "Accent color"
 msgstr ""
 
 #: src/Settings/SettingsSchema.php:137
-msgid "Used for buttons and focus outlines with base styles only."
+msgid ""
+"Used for buttons with base styles only. The button text is white or dark, "
+"whichever is easier to read; focus outlines use the text color."
 msgstr ""
 
 #: src/Settings/SettingsSchema.php:143
@@ -6011,7 +6134,7 @@ msgid "CF-Connecting-IP header (Cloudflare)"
 msgstr ""
 
 #: src/Settings/SettingsSchema.php:332
-msgid "X-Forwarded-For header (first address)"
+msgid "X-Forwarded-For header (last address, added by your proxy)"
 msgstr ""
 
 #: src/Settings/SettingsSchema.php:333
@@ -6026,8 +6149,9 @@ msgstr ""
 msgid ""
 "Only choose a header if your website is really behind this service (CDN, "
 "proxy or load balancer). Otherwise visitors can fake the header and bypass "
-"rate limiting. The address is only used for the pseudonymous rate-limit hash "
-"and is never stored."
+"rate limiting. With X-Forwarded-For, the last address in the list is used, "
+"the one your proxy added; earlier addresses can be faked. The address is "
+"only used for the pseudonymous rate-limit hash and is never stored."
 msgstr ""
 
 #: src/Settings/SettingsSchema.php:342
@@ -6362,26 +6486,32 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:316
 msgid "Label of option %d"
 msgstr ""
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:334
 msgid "Value of option %d"
 msgstr ""
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:345
 msgid "Move option %d up"
 msgstr ""
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:355
 msgid "Move option %d down"
 msgstr ""
 
+#. translators: %d: position of the option in the list
 #: assets/src/editor.js:366
 msgid "Remove option %d"
 msgstr ""
 
+#. translators: %d: number of the new option
 #: assets/src/editor.js:382
 msgid "Option %d"
 msgstr ""
@@ -6480,6 +6610,7 @@ msgstr ""
 msgid "This is not valid JSON yet; the last valid value is kept."
 msgstr ""
 
+#. translators: %s: field type, e.g. "Email"
 #: assets/src/editor.js:739
 msgid "%s – settings"
 msgstr ""
@@ -6514,6 +6645,7 @@ msgstr ""
 msgid "Consent text"
 msgstr ""
 
+#. translators: %d: revision number of the consent text
 #: assets/src/editor.js:796
 msgid ""
 "Revision %d – changing the text creates a new revision, earlier entries keep "
@@ -6661,6 +6793,11 @@ msgstr ""
 msgid "Sensitive (not included in emails and connector actions by default)"
 msgstr ""
 
+#. translators: %s: field label
+#: assets/src/editor.js:1132
+msgid "Settings for “%s” shown."
+msgstr ""
+
 #: assets/src/editor.js:1141
 msgid "Add field"
 msgstr ""
@@ -6694,18 +6831,22 @@ msgstr ""
 msgid "Needs attention"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:1211
 msgid "Move “%s” up"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:1214
 msgid "Move “%s” down"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:1217
 msgid "Duplicate “%s”"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:1220
 msgid "Remove “%s”"
 msgstr ""
@@ -6739,6 +6880,7 @@ msgstr ""
 msgid "Send test to me"
 msgstr ""
 
+#. translators: %s: email address of the current user
 #: assets/src/editor.js:1327
 msgid ""
 "Sends this email with sample values to your own address (%s), never to the "
@@ -6786,6 +6928,7 @@ msgstr ""
 msgid "Send an email for every new entry"
 msgstr ""
 
+#. translators: %s: administration email address of the site
 #: assets/src/editor.js:1458
 msgid "One address per line. {admin_email} stands for %s."
 msgstr ""
@@ -6794,6 +6937,7 @@ msgstr ""
 msgid "Reply-To field"
 msgstr ""
 
+#. translators: %s: comma-separated list of placeholders, e.g. "{form_title}, {entry_number}"
 #: assets/src/editor.js:1484
 msgid "Placeholders: %s"
 msgstr ""
@@ -6823,6 +6967,7 @@ msgid ""
 "Goes to the email field marked “Send the confirmation email to this address”."
 msgstr ""
 
+#. translators: %s: comma-separated list of placeholders, e.g. "{form_title}, {entry_number}"
 #: assets/src/editor.js:1547
 msgid ""
 "Placeholders: %s. Simple HTML is allowed: p, br, strong, em, b, i, ul, ol, "
@@ -7048,6 +7193,7 @@ msgstr ""
 msgid "Form preview"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:2233
 msgid "Remove the field “%s”? Existing entries keep their values."
 msgstr ""
@@ -7080,18 +7226,22 @@ msgstr ""
 msgid "Published. Changes are now live."
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:2344
 msgid "Removed: %s"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:2347
 msgid "Now required: %s"
 msgstr ""
 
+#. translators: 1: field label, 2: comma-separated option values
 #: assets/src/editor.js:2350
 msgid "Options removed from %1$s: %2$s"
 msgstr ""
 
+#. translators: %s: field label
 #: assets/src/editor.js:2353
 msgid "Type changed: %s"
 msgstr ""
@@ -7272,6 +7422,13 @@ msgid ""
 "Off by default: submissions often contain personal data that only the people "
 "responsible for a site should see. Super admins with a role on a site keep "
 "the access of that role."
+msgstr ""
+
+#: src/Admin/NetworkPage.php:292
+msgid ""
+"While this is off, the WordPress privacy tools (export and erase personal "
+"data) only include Form Captain data for such super admins if the person "
+"confirmed the request by email."
 msgstr ""
 
 #: src/Admin/NetworkPage.php:293
